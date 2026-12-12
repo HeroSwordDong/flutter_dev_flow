@@ -1,0 +1,45 @@
+contract_version: "1.0.0"
+skill_id: requirement-analysis
+skill_version: "1.0.0"
+purpose: Analyze a requirement and produce a traceable analysis artifact.
+triggers:
+  - A new requirement is received.
+  - Requirement scope or acceptance criteria need clarification.
+inputs:
+  - name: requirement_source
+    description: User-provided requirement description or PRD.
+    required: true
+    format: markdown
+outputs:
+  - name: analysis_report
+    description: Requirement analysis with scope, rules, risks and acceptance criteria.
+    required: true
+    format: markdown
+write_scope:
+  - requirements/<requirement-id>/analysis.md
+preconditions:
+  - Requirement source is available.
+completion_criteria:
+  - Every stated requirement is mapped to an acceptance criterion or an explicit open question.
+failure_modes:
+  - condition: Requirement source is unavailable.
+    behavior: Stop and request the source; do not infer business rules.
+    retryable: true
+handoff:
+  next_owner: technical-design
+  required_context:
+    - analysis_report
+    - open_questions
+  return_to: requirement-analysis
+state_ownership:
+  readable:
+    - current_stage
+    - stages.requirement_analysis.execution_status
+  writable: []
+  forbidden:
+    - current_stage
+    - stages.*.approval_status
+    - stages.*.entry_gate
+    - stages.*.exit_gate
+references: []
+eval_suite: evals/requirement-analysis

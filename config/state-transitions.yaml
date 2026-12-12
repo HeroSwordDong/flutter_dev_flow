@@ -1,0 +1,21 @@
+schema_version: "0.1.0"
+execution_status_transitions:
+  not_started: [in_progress, cancelled, waived]
+  in_progress: [blocked, completed, cancelled, waived]
+  blocked: [in_progress, cancelled, waived]
+  completed: []
+  cancelled: []
+  waived: []
+approval_status_transitions:
+  not_required: []
+  pending: [approved, changes_requested, rejected]
+  approved: [changes_requested]
+  changes_requested: [pending, rejected]
+  rejected: [pending]
+gate_status_transitions:
+  not_evaluated: [running, passed, failed, blocked, waived]
+  running: [passed, failed, blocked]
+  passed: [running, failed]
+  failed: [running, passed, blocked, waived]
+  blocked: [running, failed]
+  waived: []

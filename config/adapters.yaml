@@ -1,0 +1,10 @@
+schema_version: "0.1.0"
+canonical_skill_dir: skills
+targets:
+  cursor: .cursor/skills
+  codex: .agents/skills
+  claude_code: .claude/skills
+sync:
+  default_mode: dry_run
+  overwrite_unmanaged_files: false
+  require_faes_marker_for_overwrite: true

@@ -1,0 +1,12 @@
+schema_version: "0.1.0"
+workflow:
+  id: flutter_standard_delivery
+  stages:
+    - {id: project_discovery, order: 1, required_artifacts: [project_context], approval_required: false}
+    - {id: requirement_analysis, order: 2, required_artifacts: [requirement_analysis, clarification_log], approval_required: true}
+    - {id: technical_design, order: 3, required_artifacts: [technical_design], approval_required: true}
+    - {id: task_planning, order: 4, required_artifacts: [task_plan], approval_required: true}
+    - {id: implementation, order: 5, required_artifacts: [implementation_summary], approval_required: false}
+    - {id: code_review, order: 6, required_artifacts: [review_report, qa_report], approval_required: true}
+    - {id: testing_acceptance, order: 7, required_artifacts: [test_report, acceptance_record], approval_required: true}
+    - {id: release_delivery, order: 8, required_artifacts: [release_record], approval_required: true}

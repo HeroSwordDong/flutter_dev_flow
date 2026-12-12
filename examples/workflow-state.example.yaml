@@ -1,0 +1,56 @@
+schema_version: "1.0.0"
+workflow_id: "REQ-2026-001"
+project_id: "sample_flutter_app"
+current_stage: "requirement_analysis"
+updated_at: "2026-12-12T08:00:00Z"
+stages:
+  project_discovery:
+    execution_status: completed
+    approval_status: not_required
+    entry_gate:
+      status: passed
+      checks: []
+    exit_gate:
+      status: passed
+      checks:
+        - id: project_context_available
+          type: automated
+          severity: blocking
+          status: passed
+          evidence: ["docs/project-profile.md"]
+          evaluated_at: "2026-12-12T07:00:00Z"
+          evaluated_by: "faes-validator"
+  requirement_analysis:
+    execution_status: in_progress
+    work_status: clarifying
+    approval_status: pending
+    entry_gate:
+      status: passed
+      checks:
+        - id: discovery_artifacts_exist
+          type: automated
+          severity: blocking
+          status: passed
+          evidence: ["docs/project-profile.md"]
+          evaluated_at: "2026-12-12T07:30:00Z"
+          evaluated_by: "faes-validator"
+    exit_gate:
+      status: not_evaluated
+      checks: []
+history:
+  - event_id: evt-001
+    event_type: stage_created
+    stage_id: project_discovery
+    actor: system
+    timestamp: "2026-12-12T06:30:00Z"
+    reason: Workflow initialized
+  - event_id: evt-002
+    event_type: stage_status_changed
+    stage_id: project_discovery
+    field: execution_status
+    old_value: not_started
+    new_value: completed
+    actor: developer
+    timestamp: "2026-12-12T07:10:00Z"
+    reason: Project context documented and checked
+    evidence_refs: ["docs/project-profile.md"]

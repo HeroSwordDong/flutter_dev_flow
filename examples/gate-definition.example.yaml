@@ -1,0 +1,23 @@
+schema_version: "1.0.0"
+gate_id: requirement-analysis.exit
+stage_id: requirement_analysis
+gate_type: exit
+description: Confirm the requirement analysis is complete and reviewable.
+execution_mode: hybrid
+checks:
+  - id: acceptance_criteria_traceable
+    description: Each requirement maps to an acceptance criterion or open question.
+    severity: blocking
+    verification: automated
+    evidence_required: true
+  - id: business_rules_confirmed
+    description: Unresolved business rules are explicitly recorded.
+    severity: warning
+    verification: human
+    evidence_required: true
+failure_policy: return_for_revision
+waiver_policy:
+  allowed: true
+  requires_approval: true
+  prohibited_severities: [blocking]
+owner: product-owner

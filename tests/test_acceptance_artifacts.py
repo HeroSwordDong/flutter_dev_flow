@@ -1,0 +1,35 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_repository_schema_copies_are_in_sync():
+    schemas_dir = ROOT / "schemas"
+    specs_dir = ROOT / "specs"
+    schema_names = {path.name for path in schemas_dir.glob("*.schema.json")}
+    spec_schema_names = {path.name for path in specs_dir.glob("*.schema.json")}
+
+    assert schema_names
+    assert spec_schema_names == schema_names
+    for name in schema_names:
+        assert (specs_dir / name).read_bytes() == (schemas_dir / name).read_bytes()
+
+
+def test_ci_workflow_contains_required_quality_steps():
+    workflow = (ROOT / ".github/workflows/faes-ci.yml").read_text(encoding="utf-8")
+    for required in (
+        "actions/checkout@v4",
+        "actions/setup-python@v5",
+        "python scripts/validate_workflow.py",
+        "python scripts/validate_adapters.py",
+        "python -m pytest -q",
+        "scripts/sync_skills.py",
+    ):
+        assert required in workflow
+
+
+def test_gate_b_acceptance_checklist_does_not_claim_passed():
+    checklist = (ROOT / "docs/GATE-B-ACCEPTANCE.md").read_text(encoding="utf-8")
+    assert "pending_external" in checklist
+    assert "不能替代 GitHub Actions 实际运行" in checklist
+    assert "验收结论：`pending_external`" in checklist

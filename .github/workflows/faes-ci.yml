@@ -1,0 +1,39 @@
+name: FAES CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: faes-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Validate workflow state
+        run: python scripts/validate_workflow.py
+      - name: Validate adapter contracts
+        run: python scripts/validate_adapters.py
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Check Skill sync plan (non-mutating)
+        run: python scripts/sync_skills.py --target all --project-root "$GITHUB_WORKSPACE" --report "$RUNNER_TEMP/faes-sync-report.json"
