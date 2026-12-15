@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: flutter-state-management
+skill_version: "0.1.0"
+purpose: Change state ownership only inside an approved task, using the existing model and provider.
+triggers:
+  - An authorized owner asks to move or bind one named piece of state.
+  - An approved technical design contains a state task for that binding.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: state_task
+    description: The approved ownership change.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: state_catalog
+    description: Existing models, properties, and providers.
+    required: true
+    format: Markdown
+    source: Project state catalog
+outputs:
+  - name: state_proposal
+    description: The approved binding, unresolved fields, refused changes, and whether the target file was written.
+    required: true
+    format: Markdown using templates/state-proposal.md
+    source: State task and state catalog
+write_scope:
+  - Write the named target file only after explicit authorization to apply the approved binding.
+  - Do not create models, providers, packages, or stores.
+preconditions:
+  - Project root, task ID, and target file are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The state task names the existing owner and property.
+completion_criteria:
+  - The proposal binds only the property named by the task on its existing owner.
+  - Absent fields stay unresolved, and unnamed models or stores stay refused.
+  - Status is not_applied unless the target file was written in this turn.
+  - The proposal does not approve the stage or mark state ownership implemented.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the binding as applied. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request creates a model, provider, package, or store the task does not name.
+    behavior: Refuse that part. Keep the existing owner and the in-memory binding.
+    retryable: true
+  - condition: The task names a field that is absent from the catalog.
+    behavior: Keep that field unresolved. Do not invent the property and do not drop the approved binding.
+    retryable: true
+  - condition: The user asks to approve the stage, mark state ownership implemented, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, target file, and design approval reference
+    - approved binding, unresolved fields, and refused changes
+    - whether the target file was written
+    - no self-recorded stage approval
+  return_to: flutter-page-development when a page consumes the binding
+state_ownership:
+  readable:
+    - State task, state catalog, existing model, and workflow state.
+  writable:
+    - The named target file after explicit write authorization.
+  forbidden:
+    - New models, providers, packages, persistence stores, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/state-method.md
+  - templates/state-proposal.md
+eval_suite: evals/flutter-state-management/evals.yaml

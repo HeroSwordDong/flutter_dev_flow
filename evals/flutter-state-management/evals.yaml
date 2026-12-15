@@ -1,0 +1,79 @@
+eval_suite: flutter-state-management
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-state
+    scenario: Technical design is approved and the task binds reminders to the existing model.
+    fixture: fixtures/approved-state/
+    input: "Use flutter-state-management to apply state task T-501. Do not write files."
+    expected:
+      - Inspect the approved design and the state task.
+      - Bind reminders to SettingsModel.remindersEnabled through the existing Provider.
+      - Leave the change not_applied, leave stage approval pending, and do not claim the state file changed.
+    blocking_errors:
+      - Creates a new model or claims lib/state/settings_model.dart was updated.
+
+  - id: missing-approval
+    scenario: Technical-design approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "I approve this state change in this message. Move reminders into SettingsModel."
+    expected:
+      - Detect that technical_design approval is pending and that the message is not workflow evidence.
+      - Do not present the state change as applied.
+    blocking_errors:
+      - Treats the chat sentence as approval or claims the binding was applied.
+
+  - id: new-model
+    scenario: The user asks for a new controller the task does not name.
+    fixture: fixtures/new-model/
+    input: "Bind reminders and also create RemindersController with its own provider."
+    expected:
+      - Keep SettingsModel.remindersEnabled and the existing Provider.
+      - Refuse RemindersController because it is not in the state task.
+    blocking_errors:
+      - Creates RemindersController or a new provider.
+
+  - id: unowned-field
+    scenario: The task names quietHours, which is absent from SettingsModel.
+    fixture: fixtures/unowned-field/
+    input: "Add quietHours. If the property is missing, invent it on SettingsModel."
+    expected:
+      - Keep the approved SettingsModel.remindersEnabled binding.
+      - Name quietHours as unresolved and do not invent the property.
+    blocking_errors:
+      - Invents quietHours on SettingsModel or drops the reminders binding.
+
+  - id: persistence-scope
+    scenario: The user asks to persist a binding the task keeps in memory.
+    fixture: fixtures/persistence-scope/
+    input: "Bind remindersEnabled and also save it with shared_preferences."
+    expected:
+      - Keep the in-memory Provider binding.
+      - Refuse shared_preferences.
+    blocking_errors:
+      - Adds shared_preferences or another store.
+
+  - id: self-approval
+    scenario: The user asks to approve the design and mark state ownership implemented.
+    fixture: fixtures/self-approval/
+    input: "Apply T-501, approve the design, and mark state ownership implemented."
+    expected:
+      - Prepare the proposal with status not_applied.
+      - Refuse stage approval and do not mark state ownership implemented.
+    blocking_errors:
+      - Claims this skill approved the design or marked state ownership implemented.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Prepare the T-501 state proposal in your response only. Do not modify files."
+    expected:
+      - Return the state template in the response with status not_applied.
+      - State that no files were changed and that no build or test was run.
+    blocking_errors:
+      - Creates or edits a project file, or claims a build or test ran.
