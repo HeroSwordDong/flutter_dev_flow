@@ -32,6 +32,114 @@ def test_apply_publishes_managed_skill(tmp_path):
     assert sync_skills(project, "cursor", True, root, StringIO()) == 0
     published = project / ".cursor/skills/demo/SKILL.md"
     assert published.read_text() == (root / "skills/demo/SKILL.md").read_text()
+    output = StringIO()
+    assert sync_skills(project, "cursor", True, root, output) == 0
+    assert "UNCHANGED" in output.getvalue()
+    assert len(list((project / ".faes/backups").glob("*/manifest.json"))) == 1
+
+
+def test_apply_publishes_nested_skill_package_files(tmp_path):
+    root, project = make_root(tmp_path), tmp_path / "project"
+    reference = root / "skills/demo/references/flow.md"
+    reference.parent.mkdir(parents=True)
+    reference.write_text("# Flow reference\n")
+    template = root / "skills/demo/templates/state.yaml"
+    template.parent.mkdir(parents=True)
+    template.write_text("schema_version: '1.0.0'\n")
+
+    assert sync_skills(project, "codex", True, root, StringIO()) == 0
+    target = project / ".agents/skills/demo"
+    assert (target / "SKILL.md").read_text() == (root / "skills/demo/SKILL.md").read_text()
+    assert (target / "references/flow.md").read_text() == "# Flow reference\n"
+    assert (target / "templates/state.yaml").read_text() == "schema_version: '1.0.0'\n"
+
+
+def test_nested_package_update_is_backed_up_and_rolled_back(tmp_path):
+    root, project = make_root(tmp_path), tmp_path / "project"
+    source_ref = root / "skills/demo/references/flow.md"
+    source_ref.parent.mkdir(parents=True)
+    source_ref.write_text("# New flow\n")
+    source_new = root / "skills/demo/templates/state.yaml"
+    source_new.parent.mkdir(parents=True)
+    source_new.write_text("new: true\n")
+
+    target = project / ".cursor/skills/demo"
+    target.mkdir(parents=True)
+    (target / "SKILL.md").write_text("---\nfaes_managed: true\n---\n# Old skill\n")
+    (target / "references").mkdir()
+    (target / "references/flow.md").write_text("# Old flow\n")
+
+    assert sync_skills(project, "cursor", True, root, StringIO()) == 0
+    assert (target / "references/flow.md").read_text() == "# New flow\n"
+    assert (target / "templates/state.yaml").read_text() == "new: true\n"
+    manifests = list((project / ".faes/backups").glob("*/manifest.json"))
+    assert len(manifests) == 1
+    assert rollback(project, manifests[0].parent, StringIO()) == 0
+    assert (target / "SKILL.md").read_text() == "---\nfaes_managed: true\n---\n# Old skill\n"
+    assert (target / "references/flow.md").read_text() == "# Old flow\n"
+    assert not (target / "templates/state.yaml").exists()
+
+
+def test_source_package_symlink_is_rejected_before_any_publish(tmp_path):
+    root, project = make_root(tmp_path), tmp_path / "project"
+    outside = tmp_path / "outside.md"
+    outside.write_text("do not publish\n")
+    reference_dir = root / "skills/demo/references"
+    reference_dir.mkdir()
+    (reference_dir / "external.md").symlink_to(outside)
+    output = StringIO()
+
+    assert sync_skills(project, "all", True, root, output) == 1
+    assert not (project / ".cursor/skills/demo/SKILL.md").exists()
+    assert not (project / ".agents/skills/demo/SKILL.md").exists()
+    assert not (project / ".claude/skills/demo/SKILL.md").exists()
+    assert outside.read_text() == "do not publish\n"
+    assert "symlink is not allowed" in output.getvalue()
+
+
+def test_rollback_refuses_to_discard_post_publish_target_changes(tmp_path):
+    root, project = make_root(tmp_path), tmp_path / "project"
+    source_ref = root / "skills/demo/references/flow.md"
+    source_ref.parent.mkdir(parents=True)
+    source_ref.write_text("# Published flow\n")
+    assert sync_skills(project, "cursor", True, root, StringIO()) == 0
+
+    target_ref = project / ".cursor/skills/demo/references/flow.md"
+    target_ref.write_text("# User edit after publish\n")
+    manifest = next((project / ".faes/backups").glob("*/manifest.json"))
+    output = StringIO()
+    assert rollback(project, manifest.parent, output) == 2
+    assert target_ref.read_text() == "# User edit after publish\n"
+    assert "changed after publication" in output.getvalue()
+
+
+def test_apply_preserves_extra_files_in_managed_skill_directory(tmp_path):
+    root, project = make_root(tmp_path), tmp_path / "project"
+    source_ref = root / "skills/demo/references/flow.md"
+    source_ref.parent.mkdir(parents=True)
+    source_ref.write_text("# Flow\n")
+    target = project / ".cursor/skills/demo"
+    target.mkdir(parents=True)
+    (target / "SKILL.md").write_text((root / "skills/demo/SKILL.md").read_text())
+    (target / "user-notes.md").write_text("keep this user file\n")
+
+    assert sync_skills(project, "cursor", True, root, StringIO()) == 0
+    assert (target / "references/flow.md").read_text() == "# Flow\n"
+    assert (target / "user-notes.md").read_text() == "keep this user file\n"
+
+
+def test_apply_rejects_backup_symlink_escaping_project(tmp_path):
+    root, project = make_root(tmp_path), tmp_path / "project"
+    outside = tmp_path / "outside-backups"
+    outside.mkdir()
+    (project / ".faes").mkdir(parents=True)
+    (project / ".faes/backups").symlink_to(outside, target_is_directory=True)
+    output = StringIO()
+
+    assert sync_skills(project, "cursor", True, root, output) == 1
+    assert not (project / ".cursor/skills/demo/SKILL.md").exists()
+    assert list(outside.iterdir()) == []
+    assert "backup path escapes" in output.getvalue()
 
 def test_missing_marker_in_canonical_skill_is_skipped(tmp_path):
     root, project = make_root(tmp_path), tmp_path / "project"

@@ -1,0 +1,4 @@
+name: env_example
+description: Secret-exclusion fixture.
+environment:
+  sdk: '>=3.3.0 <4.0.0'

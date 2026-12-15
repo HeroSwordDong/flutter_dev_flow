@@ -1,0 +1,111 @@
+contract_version: "1.0.0"
+skill_id: requirement-analysis
+skill_version: "0.1.0"
+purpose: Produce a traceable requirement baseline and clarification log from an accepted project context without inventing decisions or prescribing design.
+triggers:
+  - A FAES workflow enters the requirement_analysis stage.
+  - A user requests analysis, clarification, or acceptance criteria for a project change.
+  - Existing requirements need review after a material scope change.
+inputs:
+  - name: project_root
+    description: Selected project root containing the accepted project context and workflow artifacts.
+    required: true
+    format: Filesystem path
+    source: User-selected project context
+  - name: project_context
+    description: Accepted discovery artifact describing the repository baseline, constraints, and unknowns.
+    required: true
+    format: Markdown path or content
+    source: project-discovery artifact
+  - name: workflow_state
+    description: Current workflow snapshot proving discovery completion and the requirement-analysis entry gate.
+    required: true
+    format: YAML or JSON path
+    source: Project workflow artifact
+  - name: requested_outcome
+    description: User-provided goal, desired behavior, and feature/change scope.
+    required: true
+    format: Natural language and supporting evidence
+    source: User and project stakeholders
+  - name: existing_requirements
+    description: Current requirement baseline and clarification log when resuming or revising scope.
+    required: false
+    format: Markdown paths or content
+    source: Project artifacts
+  - name: approval_authority
+    description: Named human authorized to approve the requirement baseline.
+    required: false
+    format: Person or accountable role
+    source: Project governance context
+outputs:
+  - name: requirement_analysis
+    description: Structured scope and requirement baseline with identifiers, evidence, constraints, and acceptance criteria.
+    required: true
+    format: Markdown using templates/requirement-analysis.md
+    source: User decisions and accepted project evidence
+  - name: clarification_log
+    description: Open, conflicting, or deferred questions with owners, impact, and blocking status.
+    required: true
+    format: Markdown using templates/clarification-log.md
+    source: Unresolved decisions and evidence conflicts
+  - name: approval_handoff
+    description: Artifact summary, decisions requested, risks, and whether technical design entry is blocked.
+    required: true
+    format: Markdown response
+    source: Requirement review
+write_scope:
+  - Create or update requirement_analysis and clarification_log inside the selected project root after explicit write authorization.
+preconditions:
+  - The project root and requested outcome are clear.
+  - Accepted project_context exists and project_discovery is complete.
+  - Requirement analysis entry gate passes under the active workflow state.
+  - Existing approved requirements and clarification decisions are inspected before revision.
+  - Write authorization and approval authority are established before project writes or approval recording.
+completion_criteria:
+  - Requirements and acceptance criteria are specific, measurable, and traceable.
+  - Assumptions, conflicts, dependencies, risks, and unresolved questions remain explicit.
+  - Required artifacts exist and are consistent with the recorded human decision.
+  - Required approval comes from an authorized human and is not inferred or fabricated.
+  - The handoff states whether technical design may begin under the active gate.
+failure_modes:
+  - condition: Project discovery artifact or its completion evidence is missing or invalid.
+    behavior: Stop and request discovery completion or correction; do not invent a project baseline.
+    retryable: true
+  - condition: Material business behavior or policy is unresolved.
+    behavior: Record an owner-assigned clarification with impact and keep technical design blocked where required.
+    retryable: true
+  - condition: User asks the Skill or AI to approve the requirement baseline.
+    behavior: Refuse self-approval and request an explicit decision from the authorized human.
+    retryable: true
+  - condition: Stakeholder statements or existing artifacts conflict.
+    behavior: Preserve both sources and ask the accountable owner to resolve the conflict.
+    retryable: true
+  - condition: Project write scope is not authorized.
+    behavior: Return proposed artifacts in the response without writing project files.
+    retryable: true
+handoff:
+  next_owner: Authorized requirement approver, then development-flow and technical-design when gates pass.
+  required_context:
+    - workflow ID, current stage, and validated gate status
+    - requirement and acceptance-criterion identifiers with evidence links
+    - in-scope/out-of-scope behavior and material business rules
+    - open questions, decision owners, blockers, risks, and dependencies
+    - approval decision and evidence when explicitly recorded
+    - technical-design eligibility or the exact blocker
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Selected project context, workflow stage, entry gate, existing requirement artifacts, and relevant repository evidence.
+  writable:
+    - Proposed requirement_analysis and clarification_log files after project write authorization.
+  forbidden:
+    - Inventing business requirements, acceptance targets, stakeholder decisions, or approval metadata.
+    - AI self-approval or advancement past a failed or unapproved gate.
+    - Silent changes to previously accepted requirements or clarification decisions.
+    - Workflow state, approval, or gate updates; return explicit decisions to development-flow for recording.
+    - Architecture design, implementation planning, code changes, or test execution outside this stage.
+references:
+  - references/analysis-method.md
+  - templates/requirement-analysis.md
+  - templates/clarification-log.md
+eval_suite: evals/requirement-analysis/evals.yaml

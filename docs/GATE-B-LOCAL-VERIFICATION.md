@@ -20,7 +20,29 @@
 | Skill sync dry-run | PASS | 未发现 canonical Skill；未修改文件 |
 | Schema 副本一致性 | PASS | `schemas/` 和 `specs/` 的三个 Schema 文件名及内容一致 |
 
-此记录不覆盖 GitHub Actions 远程运行、Cursor / Codex / Claude Code 真实运行时发现与执行，也不代表 Gate B 总体验收通过。
+## Unreleased 本地验证
+
+验证日期：2026-12-15。此记录覆盖 0.6.0 提交后的工作区改动，尚未发布为新版本。
+
+| 项目 | 结果 | 说明 |
+|---|---|---|
+| `.venv/bin/pytest -q` | PASS | 44 项测试通过 |
+| `.venv/bin/python -m pytest -q` | PASS | 44 项测试通过 |
+| Workflow template validation | PASS | `development-flow` 初始状态通过 Schema 与语义校验 |
+| Adapter contract validation | PASS | Cursor / Codex / Claude Code 配置契约有效 |
+| Full-package Skill sync dry-run | PASS | 6 个 Skill 共 40 个文件预览到 3 个适配器目录，共 120 个目标；没有写入 |
+| Full-package apply and rollback | PASS | 临时项目中 120 个目标文件与源包哈希一致；回滚后全部移除 |
+| Skill contracts and Evals manifests | PASS | 6 份 Contract 符合 Schema；41 个 Eval 用例 ID 唯一且含评分规则 |
+| `development-flow` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/development-flow/eval-results-0.1.0.md` |
+| `project-discovery` Codex CLI Skill Evals | PASS | 6/6 用例通过；运行证据见 `evals/project-discovery/eval-results-0.1.0.md` |
+| `requirement-analysis` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/requirement-analysis/eval-results-0.1.0.md` |
+| `technical-design` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/technical-design/eval-results-0.1.0.md` |
+| `task-planning` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/task-planning/eval-results-0.1.0.md` |
+| `implementation` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/implementation/eval-results-0.1.0.md` |
+
+Cursor / Claude Code 的实际发现与执行、GitHub Actions 远程运行仍待外部验收。当前六项基础 Skill 本地里程碑已完成，用户指定公开仓库 `HeroSwordDong/flutter_dev_flow`；公开推送由用户于 2026-12-15 明确授权，远程 CI 结果待推送后核验。
+
+此记录不覆盖 GitHub Actions 远程运行或 Cursor / Claude Code 真实运行时发现与执行，也不代表 Gate B 总体验收通过。
 
 ## 0.5.0 历史记录
 

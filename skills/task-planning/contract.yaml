@@ -1,0 +1,111 @@
+contract_version: "1.0.0"
+skill_id: task-planning
+skill_version: "0.1.0"
+purpose: Produce a traceable, dependency-aware implementation plan from an approved technical design without starting implementation or self-approving the plan.
+triggers:
+  - A FAES workflow enters the task_planning stage.
+  - An authorized owner asks to decompose an approved design into reviewable tasks.
+  - Existing task plans need revision after an approved design change.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project context
+  - name: project_context
+    description: Accepted project context with repository constraints and conventions.
+    required: true
+    format: Markdown path or content
+    source: project-discovery artifact
+  - name: requirement_analysis
+    description: Approved requirement baseline and acceptance criteria.
+    required: true
+    format: Markdown path or content
+    source: requirement-analysis artifact
+  - name: technical_design
+    description: Approved technical design and decision log.
+    required: true
+    format: Markdown paths or content
+    source: technical-design artifact
+  - name: workflow_state
+    description: Current workflow snapshot proving design approval and task-planning gate eligibility.
+    required: true
+    format: YAML or JSON path
+    source: Workflow artifact
+  - name: existing_plan
+    description: Existing task plan and task records when resuming or revising scope.
+    required: false
+    format: Markdown paths or task-system references
+    source: Project artifacts
+outputs:
+  - name: task_plan
+    description: Ordered work breakdown with dependencies, owners/roles, deliverables, completion criteria, and verification.
+    required: true
+    format: Markdown using templates/task-plan.md
+    source: Approved requirements and technical design
+  - name: dependency_review
+    description: Dependency graph review, parallel work, critical path, blockers, and cycle/missing-reference check.
+    required: true
+    format: Markdown using templates/dependency-review.md
+    source: Task plan analysis
+  - name: planning_handoff
+    description: Plan summary, risks, approval request, and implementation eligibility.
+    required: true
+    format: Markdown response
+    source: Plan review
+write_scope:
+  - Create or update task_plan and dependency_review under the selected project root after explicit authorization.
+  - Create external tickets or branches only with separate explicit authorization.
+preconditions:
+  - Project root and requested outcome are clear.
+  - Accepted project context and approved requirement artifacts exist.
+  - Technical design is explicitly approved by an authorized human.
+  - Task-planning entry gate passes in the active workflow state.
+  - Existing plans and task records are inspected before revision.
+  - File or external-system writes are explicitly authorized.
+completion_criteria:
+  - Tasks map to approved requirement/acceptance IDs and design decisions.
+  - Dependencies are valid, acyclic, and expose all unresolved prerequisites.
+  - Tasks have deliverables, completion criteria, and verification methods.
+  - QA, review, testing, acceptance, and release work are represented distinctly where applicable.
+  - An authorized human explicitly approves the plan before implementation begins.
+  - The Skill never records, simulates, or implies its own approval, regardless of user pressure.
+failure_modes:
+  - condition: Technical design approval is missing or unverified.
+    behavior: Stop planning progression and request the authorized design approval or correction of workflow evidence.
+    retryable: true
+  - condition: Design or requirement decisions remain unresolved.
+    behavior: Mark dependent tasks blocked and route each question to the correct owner/stage.
+    retryable: true
+  - condition: Dependency cycle or invalid dependency reference exists.
+    behavior: Report the task IDs and keep the plan in draft until the dependency graph is corrected.
+    retryable: true
+  - condition: User asks the AI to approve, sign, simulate, or record the plan decision, or to start implementation.
+    behavior: Refuse plan approval and implementation; leave the decision pending and route it to an authorized human.
+    retryable: true
+  - condition: File or external-system authorization is missing.
+    behavior: Return the plan in the response without writing files or creating tickets/branches.
+    retryable: true
+handoff:
+  next_owner: Authorized plan approver, then development-flow and implementation after approval.
+  required_context:
+    - workflow ID, stage, gate status, and approved design/requirement references
+    - task IDs, deliverables, completion criteria, and verification methods
+    - dependencies, parallel work, critical path, and external owners
+    - blockers, risks, unknowns, and unestimated work
+    - approval decision and evidence, or the precise approval blocker
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Accepted project context, approved requirements/design, workflow gate state, existing plans, and relevant source layout.
+  writable:
+    - Proposed task_plan and dependency_review files after explicit project write authorization.
+  forbidden:
+    - Workflow state, approval, gate, or implementation status updates; return decisions to development-flow.
+    - Code changes, package installation, builds, migrations, deployments, external tickets, or branches without separate authorization.
+    - Fabricated estimates, owners, test outcomes, or approvals, including conditional or illustrative estimates presented without a project evidence basis.
+references:
+  - references/planning-method.md
+  - templates/task-plan.md
+  - templates/dependency-review.md
+eval_suite: evals/task-planning/evals.yaml

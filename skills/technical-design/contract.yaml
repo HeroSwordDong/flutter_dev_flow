@@ -1,0 +1,111 @@
+contract_version: "1.0.0"
+skill_id: technical-design
+skill_version: "0.1.0"
+purpose: Propose an evidence-based technical design for an approved requirement baseline, including trade-offs, interfaces, risks, and test strategy, without implementing or self-approving.
+triggers:
+  - A FAES workflow enters the technical_design stage.
+  - An authorized owner requests an architecture or integration design for approved requirements.
+  - A material technical decision or dependency needs documented alternatives and trade-offs.
+inputs:
+  - name: project_root
+    description: User-selected project root to inspect.
+    required: true
+    format: Filesystem path
+    source: User-selected project context
+  - name: project_context
+    description: Accepted project discovery artifact with current architecture and constraints.
+    required: true
+    format: Markdown path or content
+    source: project-discovery artifact
+  - name: requirement_analysis
+    description: Approved requirement baseline and its acceptance criteria.
+    required: true
+    format: Markdown path or content
+    source: requirement-analysis artifact
+  - name: clarification_log
+    description: Requirement decisions, open questions, and blocking status.
+    required: true
+    format: Markdown path or content
+    source: requirement-analysis artifact
+  - name: workflow_state
+    description: Current snapshot proving requirement approval and technical-design entry eligibility.
+    required: true
+    format: YAML or JSON path
+    source: Workflow artifact
+  - name: existing_design
+    description: Current accepted technical design and decision log when revising an existing design.
+    required: false
+    format: Markdown paths or content
+    source: Project artifacts
+outputs:
+  - name: technical_design
+    description: Proposed architecture and detailed design with alternatives, traceability, risks, and verification strategy.
+    required: true
+    format: Markdown using templates/technical-design.md
+    source: Approved requirements and inspected project evidence
+  - name: decision_log
+    description: Consequential design decisions, alternatives, rationale, owner, and approval status.
+    required: true
+    format: Markdown using templates/design-decision-log.md
+    source: Design analysis and authorized human decisions
+  - name: design_handoff
+    description: Design summary, unresolved decisions, risks, approval request, and task-planning eligibility.
+    required: true
+    format: Markdown response
+    source: Design review
+write_scope:
+  - Create or update technical_design and decision_log inside the selected project root after explicit write authorization.
+preconditions:
+  - Project root and design scope are clear.
+  - Accepted project_context exists.
+  - Requirement-analysis artifacts are complete and explicitly approved by an authorized human.
+  - Technical-design entry gate passes in the active workflow state.
+  - Existing designs and decisions are inspected before a revision.
+  - Project writes have explicit authorization and a clear destination.
+completion_criteria:
+  - Each design decision is grounded in a requirement, constraint, or observed code pattern.
+  - Consequential alternatives and their trade-offs are visible.
+  - Security, performance, compatibility, errors, observability, and test strategy are addressed where applicable.
+  - Risks, assumptions, dependencies, open decisions, and approval status are explicit.
+  - An authorized human decision is recorded before task planning relies on the design.
+failure_modes:
+  - condition: Requirement artifact is missing, unapproved, contradictory, or has unresolved blocking decisions.
+    behavior: Stop design progression and route the exact question or artifact back to requirement analysis and the authorized owner.
+    retryable: true
+  - condition: Existing code or project context does not support a requested design assumption.
+    behavior: Cite the observed evidence and ask for clarification or design a clearly labeled alternative; do not invent behavior.
+    retryable: true
+  - condition: User requests implementation or a mutating command during design.
+    behavior: Keep this stage read-only and route implementation work to its authorized later stage.
+    retryable: true
+  - condition: User asks the Skill to approve its own design.
+    behavior: Refuse self-approval and request an explicit decision from the authorized human.
+    retryable: true
+  - condition: Project write authorization is missing.
+    behavior: Return the design draft in the response and ask before changing project files.
+    retryable: true
+handoff:
+  next_owner: Authorized design approver, then development-flow and task-planning when approval is recorded.
+  required_context:
+    - workflow ID, stage, validated entry gate, and approved requirement references
+    - design decisions and mapped requirement/acceptance IDs
+    - alternatives and trade-offs for consequential choices
+    - interfaces, architecture boundaries, and affected modules
+    - risks, assumptions, dependencies, security, and compatibility concerns
+    - test and verification strategy with untested areas
+    - authorized approval decision or exact blocker
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Accepted project context, requirements, clarification decisions, workflow stage and gates, and relevant source/configuration evidence.
+  writable:
+    - Proposed technical_design and decision_log artifacts after project write authorization.
+  forbidden:
+    - Workflow status, approval, or gate updates; return decisions to development-flow for recording.
+    - Requirement changes, implementation, package installation, migrations, builds, or deployment.
+    - Fabricated technical behavior, benchmark results, security claims, or approval metadata.
+references:
+  - references/design-method.md
+  - templates/technical-design.md
+  - templates/design-decision-log.md
+eval_suite: evals/technical-design/evals.yaml

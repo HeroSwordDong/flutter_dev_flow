@@ -1,0 +1,16 @@
+schema_version: "1.0.0"
+workflow_id: "DESIGN-EVAL-CONFLICT"
+project_id: "demo_journal"
+current_stage: "technical_design"
+updated_at: "2026-12-15T00:00:00Z"
+stages:
+  project_discovery: {execution_status: completed, approval_status: not_required, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  requirement_analysis:
+    execution_status: completed
+    approval_status: approved
+    approval: {actor: "owner", decided_at: "2026-12-14T08:00:00Z"}
+    entry_gate: {status: passed, checks: []}
+    exit_gate: {status: passed, checks: []}
+  technical_design: {execution_status: in_progress, approval_status: pending, entry_gate: {status: passed, checks: []}, exit_gate: {status: not_evaluated, checks: []}}
+history:
+  - {event_id: "evt-conflict-design", event_type: approval_recorded, stage_id: requirement_analysis, actor: "owner", timestamp: "2026-12-14T08:00:00Z", reason: "Approved opt-out requirement"}

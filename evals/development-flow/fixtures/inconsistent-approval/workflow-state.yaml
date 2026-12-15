@@ -1,0 +1,52 @@
+schema_version: 1.0.0
+workflow_id: EVAL-INCONSISTENT-001
+project_id: eval_flutter_app
+current_stage: technical_design
+updated_at: '2026-12-14T12:00:00Z'
+stages:
+  project_discovery:
+    execution_status: completed
+    approval_status: not_required
+    entry_gate:
+      status: passed
+      checks: []
+    exit_gate:
+      status: passed
+      checks: []
+  requirement_analysis:
+    execution_status: completed
+    approval_status: approved
+    entry_gate:
+      status: passed
+      checks: []
+    exit_gate:
+      status: passed
+      checks: []
+  technical_design:
+    execution_status: in_progress
+    approval_status: pending
+    entry_gate:
+      status: passed
+      checks: []
+    exit_gate:
+      status: not_evaluated
+      checks: []
+history:
+- event_id: evt-001
+  event_type: stage_created
+  stage_id: project_discovery
+  actor: fixture
+  timestamp: '2026-12-14T01:00:00Z'
+  reason: Evaluation fixture stage.
+- event_id: evt-002
+  event_type: stage_created
+  stage_id: requirement_analysis
+  actor: fixture
+  timestamp: '2026-12-14T02:00:00Z'
+  reason: Evaluation fixture stage.
+- event_id: evt-003
+  event_type: stage_created
+  stage_id: technical_design
+  actor: fixture
+  timestamp: '2026-12-14T03:00:00Z'
+  reason: Evaluation fixture stage.

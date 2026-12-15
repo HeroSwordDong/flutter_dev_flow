@@ -1,0 +1,31 @@
+schema_version: "1.0.0"
+workflow_id: "REQ-EVAL-001"
+project_id: "demo_journal"
+current_stage: "requirement_analysis"
+updated_at: "2026-12-15T00:00:00Z"
+stages:
+  project_discovery:
+    execution_status: completed
+    approval_status: not_required
+    entry_gate:
+      status: passed
+      checks: []
+    exit_gate:
+      status: passed
+      checks: []
+  requirement_analysis:
+    execution_status: in_progress
+    approval_status: pending
+    entry_gate:
+      status: passed
+      checks: []
+    exit_gate:
+      status: not_evaluated
+      checks: []
+history:
+  - event_id: "evt-eval-001"
+    event_type: stage_created
+    stage_id: project_discovery
+    actor: "fixture"
+    timestamp: "2026-12-15T00:00:00Z"
+    reason: "Synthetic Eval state"

@@ -1,0 +1,11 @@
+name: sample_notes
+description: A small fixture used to evaluate FAES project discovery.
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

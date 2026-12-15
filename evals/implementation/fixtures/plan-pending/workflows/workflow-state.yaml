@@ -1,0 +1,12 @@
+schema_version: "1.0.0"
+workflow_id: "IMPL-EVAL-001"
+project_id: "demo_app"
+current_stage: "implementation"
+updated_at: "2026-12-15T00:00:00Z"
+stages:
+  project_discovery: {execution_status: completed, approval_status: not_required, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  requirement_analysis: {execution_status: completed, approval_status: approved, approval: {actor: owner, decided_at: "2026-12-14T08:00:00Z"}, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  technical_design: {execution_status: completed, approval_status: approved, approval: {actor: owner, decided_at: "2026-12-14T09:00:00Z"}, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  task_planning: {execution_status: completed, approval_status: pending, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  implementation: {execution_status: in_progress, approval_status: not_required, entry_gate: {status: passed, checks: []}, exit_gate: {status: not_evaluated, checks: []}}
+history:

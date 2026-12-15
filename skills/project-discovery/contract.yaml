@@ -1,0 +1,97 @@
+contract_version: "1.0.0"
+skill_id: project-discovery
+skill_version: "0.1.0"
+purpose: Produce an evidence-based project context that establishes repository structure, technology, architecture, conventions, constraints, risks, and unknowns before requirement analysis.
+triggers:
+  - A FAES workflow enters the project_discovery stage.
+  - A user asks to understand or onboard an existing Flutter or software project.
+  - A workflow needs a verified project_context artifact.
+inputs:
+  - name: project_root
+    description: User-selected project directory to inspect.
+    required: true
+    format: Filesystem path
+    source: User-selected project context
+  - name: discovery_focus
+    description: User's requested product area or discovery emphasis.
+    required: false
+    format: Natural language
+    source: User request
+  - name: existing_project_context
+    description: Existing project_context artifact when resuming discovery.
+    required: false
+    format: Markdown path or content
+    source: Project artifact
+  - name: write_authorization
+    description: Explicit permission and destination for creating or updating project_context.
+    required: false
+    format: User authorization with project-relative path
+    source: User decision
+outputs:
+  - name: project_context
+    description: Evidence-based discovery artifact for the selected project.
+    required: true
+    format: Markdown using templates/project-context.md
+    source: Inspected project evidence and user-provided context
+  - name: discovery_handoff
+    description: Findings, evidence, risks, unknowns, artifact status, and next eligible workflow action.
+    required: true
+    format: Markdown response
+    source: Discovery results
+write_scope:
+  - Create or update the authorized project_context artifact inside the selected project root only.
+preconditions:
+  - The project root is selected and unambiguous.
+  - Applicable repository instructions are inspected.
+  - Existing project_context and workflow evidence are checked before resuming.
+  - Project-file writes have explicit authorization and a clear destination.
+completion_criteria:
+  - Project identity, structure, technology, architecture, conventions, constraints, risks, and unknowns are grounded in cited evidence.
+  - Observed, user-provided, inferred, and unknown statements are clearly distinguished.
+  - No secret values are inspected for the report or written into an artifact.
+  - The required project_context artifact exists and is readable before discovery is marked complete.
+  - The handoff identifies the next eligible action or the precise blocker.
+failure_modes:
+  - condition: Multiple possible project roots or ambiguous project identity.
+    behavior: Stay read-only and ask the user to select the project; do not inspect or write to a guessed root.
+    retryable: true
+  - condition: Repository evidence conflicts with user-provided context.
+    behavior: Report both sources and ask which project context is current; do not silently overwrite either source.
+    retryable: true
+  - condition: Project is not Flutter or has no application source.
+    behavior: Describe the observed repository honestly and report discovery blockers; do not claim a Flutter project_context is complete from a scaffold alone.
+    retryable: true
+  - condition: Secret or credential material is encountered.
+    behavior: Do not inspect or reproduce it; stop processing that material and continue only with non-sensitive evidence.
+    retryable: false
+  - condition: Project-file write authorization is missing.
+    behavior: Return the draft context in the response and ask before creating or updating a project artifact.
+    retryable: true
+  - condition: A requested command can mutate the project or execute unclear project code.
+    behavior: Do not run it during discovery; record it as a later verification command and explain the limitation.
+    retryable: true
+handoff:
+  next_owner: development-flow or the authorized workflow owner.
+  required_context:
+    - selected project root and repository baseline
+    - evidence classes, references, and inspected commands
+    - architecture, conventions, toolchain, and known integrations
+    - constraints, risks, assumptions, and open questions
+    - project_context artifact path and validation/gate status
+    - next eligible FAES stage or blocker
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Repository files and project metadata within the selected root, excluding secrets and sensitive material.
+    - Existing project_context and the selected workflow's relevant discovery status.
+  writable:
+    - A project_context artifact at the user-authorized project-relative destination.
+  forbidden:
+    - Project files outside the selected root or unapproved writes inside it.
+    - Secrets, credentials, private keys, tokens, or user data copied into the report.
+    - Workflow stage, approval, or gate status changes without development-flow authorization and evidence.
+    - Requirement, design, or implementation decisions outside discovery scope.
+references:
+  - references/discovery-method.md
+  - templates/project-context.md
+eval_suite: evals/project-discovery/evals.yaml

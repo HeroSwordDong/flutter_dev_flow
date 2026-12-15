@@ -43,9 +43,18 @@ def test_valid_transition_is_accepted():
     before = deepcopy(STATE)
     after = deepcopy(STATE)
     before["stages"]["requirement_analysis"]["execution_status"] = "not_started"
-    before["stages"]["requirement_analysis"]["entry_gate"]["status"] = "not_evaluated"
-    before["stages"]["requirement_analysis"]["entry_gate"]["checks"][0]["status"] = "not_evaluated"
     after["stages"]["requirement_analysis"]["execution_status"] = "in_progress"
+    after["history"].append({
+        "event_id": "evt-transition",
+        "event_type": "stage_status_changed",
+        "stage_id": "requirement_analysis",
+        "field": "execution_status",
+        "old_value": "not_started",
+        "new_value": "in_progress",
+        "actor": "developer",
+        "timestamp": "2026-12-12T08:10:00Z",
+        "reason": "Started requirement analysis",
+    })
     assert transition_errors(before, after, policy) == []
 
 
@@ -56,6 +65,52 @@ def test_invalid_terminal_transition_is_rejected():
     before["stages"]["project_discovery"]["execution_status"] = "completed"
     after["stages"]["project_discovery"]["execution_status"] = "in_progress"
     assert any("completed -> in_progress is not allowed" in e for e in transition_errors(before, after, policy))
+
+
+def test_status_transition_requires_matching_appended_history_event():
+    from scripts.validate_workflow import transition_errors
+    policy = yaml.safe_load((ROOT / "config/state-transitions.yaml").read_text())
+    before, after = deepcopy(STATE), deepcopy(STATE)
+    before["stages"]["requirement_analysis"]["execution_status"] = "not_started"
+    after["stages"]["requirement_analysis"]["execution_status"] = "in_progress"
+    after["history"].append({
+        "event_id": "evt-wrong-transition",
+        "event_type": "artifact_recorded",
+        "stage_id": "requirement_analysis",
+        "field": "execution_status",
+        "old_value": "not_started",
+        "new_value": "in_progress",
+        "actor": "developer",
+        "timestamp": "2026-12-12T08:10:00Z",
+        "reason": "Unrelated event type",
+    })
+    assert any("requires a matching appended stage_status_changed event" in e for e in transition_errors(before, after, policy))
+
+
+def test_transition_rejects_workflow_identity_change():
+    from scripts.validate_workflow import transition_errors
+    policy = yaml.safe_load((ROOT / "config/state-transitions.yaml").read_text())
+    before, after = deepcopy(STATE), deepcopy(STATE)
+    after["workflow_id"] = "REQ-2026-002"
+    assert any("workflow_id" in e and "linked workflow revision" in e for e in transition_errors(before, after, policy))
+
+
+def test_transition_rejects_deleted_or_rewritten_history():
+    from scripts.validate_workflow import transition_errors
+    policy = yaml.safe_load((ROOT / "config/state-transitions.yaml").read_text())
+    before, deleted, rewritten = deepcopy(STATE), deepcopy(STATE), deepcopy(STATE)
+    deleted["history"].pop()
+    rewritten["history"][0]["reason"] = "rewritten"
+    assert any("history" in e and "unchanged prefix" in e for e in transition_errors(before, deleted, policy))
+    assert any("history" in e and "unchanged prefix" in e for e in transition_errors(before, rewritten, policy))
+
+
+def test_transition_rejects_removing_existing_stage_record():
+    from scripts.validate_workflow import transition_errors
+    policy = yaml.safe_load((ROOT / "config/state-transitions.yaml").read_text())
+    before, after = deepcopy(STATE), deepcopy(STATE)
+    after["stages"].pop("project_discovery")
+    assert any("project_discovery" in e and "cannot be removed" in e for e in transition_errors(before, after, policy))
 
 
 def test_active_stage_requires_all_prerequisite_stages_in_snapshot():
@@ -70,6 +125,22 @@ def test_rc3_example_passes_schema_and_semantics():
     root = Path(__file__).resolve().parents[1]
     result = subprocess.run([sys.executable, str(root / "scripts/validate_workflow.py")], capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_transition_validation_rejects_semantically_invalid_previous_snapshot(tmp_path):
+    import subprocess, sys
+    previous = deepcopy(STATE)
+    previous["stages"].pop("project_discovery")
+    previous_path = tmp_path / "previous.yaml"
+    current_path = tmp_path / "current.yaml"
+    previous_path.write_text(yaml.safe_dump(previous), encoding="utf-8")
+    current_path.write_text(yaml.safe_dump(STATE), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/validate_workflow.py"), str(current_path), "--previous-state", str(previous_path)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 1
+    assert "previous-state semantic" in result.stdout
 
 
 def test_duplicate_history_event_ids_are_rejected():
@@ -111,4 +182,15 @@ def test_gate_running_transition_is_supported():
     before, after = deepcopy(STATE), deepcopy(STATE)
     before["stages"]["requirement_analysis"]["entry_gate"]["status"] = "running"
     after["stages"]["requirement_analysis"]["entry_gate"]["status"] = "passed"
+    after["history"].append({
+        "event_id": "evt-gate-transition",
+        "event_type": "gate_evaluated",
+        "stage_id": "requirement_analysis",
+        "field": "entry_gate.status",
+        "old_value": "running",
+        "new_value": "passed",
+        "actor": "reviewer",
+        "timestamp": "2026-12-12T08:10:00Z",
+        "reason": "Gate checks passed",
+    })
     assert transition_errors(before, after, policy) == []

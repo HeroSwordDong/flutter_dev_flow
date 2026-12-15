@@ -84,24 +84,58 @@ def semantic_errors(data: dict[str, Any], workflow: dict[str, Any]) -> list[str]
 def transition_errors(previous: dict[str, Any], current: dict[str, Any], policy: dict[str, Any]) -> list[str]:
     """Check state changes between two snapshots against the configured transition matrix."""
     errors = []
+    for identity_field in ("workflow_id", "project_id", "schema_version"):
+        if previous.get(identity_field) != current.get(identity_field):
+            errors.append(f"{identity_field}: cannot change while validating a continuation; create a linked workflow revision")
+
+    previous_stages = previous.get("stages", {})
+    current_stages = current.get("stages", {})
+    removed_stages = sorted(set(previous_stages) - set(current_stages))
+    for stage_id in removed_stages:
+        errors.append(f"stages.{stage_id}: existing stage record cannot be removed from a continuation")
+
+    previous_history = previous.get("history", [])
+    current_history = current.get("history", [])
+    if len(current_history) < len(previous_history) or current_history[:len(previous_history)] != previous_history:
+        errors.append("history: previous events must remain an unchanged prefix; append new events instead of rewriting or deleting history")
+
     matrices = {
         "execution_status": policy["execution_status_transitions"],
         "approval_status": policy["approval_status_transitions"],
         "gate.status": policy["gate_status_transitions"],
     }
-    for stage_id, new_state in current.get("stages", {}).items():
-        old_state = previous.get("stages", {}).get(stage_id)
+    required_events: list[tuple[str, str, str, Any, Any]] = []
+    for stage_id, new_state in current_stages.items():
+        old_state = previous_stages.get(stage_id)
         if old_state is None:
             continue  # A newly tracked stage has no prior transition to compare.
         for field, matrix in matrices.items():
             if field == "gate.status":
-                pairs = ((f"entry_gate.{stage_id}", old_state["entry_gate"]["status"], new_state["entry_gate"]["status"]),
-                         (f"exit_gate.{stage_id}", old_state["exit_gate"]["status"], new_state["exit_gate"]["status"]))
+                pairs = (
+                    (f"entry_gate.{stage_id}", "gate_evaluated", "entry_gate.status", old_state["entry_gate"]["status"], new_state["entry_gate"]["status"]),
+                    (f"exit_gate.{stage_id}", "gate_evaluated", "exit_gate.status", old_state["exit_gate"]["status"], new_state["exit_gate"]["status"]),
+                )
+            elif field == "execution_status":
+                pairs = ((f"{stage_id}.{field}", "stage_status_changed", field, old_state[field], new_state[field]),)
             else:
-                pairs = ((f"{stage_id}.{field}", old_state[field], new_state[field]),)
-            for label, before, after in pairs:
-                if before != after and after not in matrix.get(before, []):
-                    errors.append(f"{label}: transition {before} -> {after} is not allowed")
+                pairs = ((f"{stage_id}.{field}", "approval_recorded", field, old_state[field], new_state[field]),)
+            for label, event_type, event_field, before, after in pairs:
+                if before != after:
+                    required_events.append((event_type, stage_id, event_field, before, after))
+                    if after not in matrix.get(before, []):
+                        errors.append(f"{label}: transition {before} -> {after} is not allowed")
+    new_events = current_history[len(previous_history):] if current_history[:len(previous_history)] == previous_history else []
+    for event_type, stage_id, event_field, before, after in required_events:
+        matching = any(
+            event.get("event_type") == event_type
+            and event.get("stage_id") == stage_id
+            and event.get("field") == event_field
+            and event.get("old_value") == before
+            and event.get("new_value") == after
+            for event in new_events
+        )
+        if not matching:
+            errors.append(f"history: status change {stage_id}.{event_field} {before} -> {after} requires a matching appended {event_type} event")
     return errors
 
 def main() -> int:
@@ -128,6 +162,11 @@ def main() -> int:
             if previous_errors:
                 for e in previous_errors:
                     print(f"[FAIL] previous-state schema {'.'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}")
+                return 1
+            previous_semantic = semantic_errors(previous, workflow)
+            if previous_semantic:
+                for error in previous_semantic:
+                    print(f"[FAIL] previous-state semantic: {error}")
                 return 1
             semantic.extend(transition_errors(previous, data, transition_policy))
         except Exception as exc:

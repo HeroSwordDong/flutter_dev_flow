@@ -1,0 +1,22 @@
+schema_version: "1.0.0"
+workflow_id: "REQ-YYYY-NNN"
+project_id: "replace_with_project_id"
+current_stage: "project_discovery"
+updated_at: "2026-12-14T00:00:00Z"
+stages:
+  project_discovery:
+    execution_status: not_started
+    approval_status: not_required
+    entry_gate:
+      status: not_evaluated
+      checks: []
+    exit_gate:
+      status: not_evaluated
+      checks: []
+history:
+  - event_id: "evt-001"
+    event_type: stage_created
+    stage_id: project_discovery
+    actor: "replace_with_actor"
+    timestamp: "2026-12-14T00:00:00Z"
+    reason: "Workflow created; project discovery is ready to start after its entry gate is evaluated."

@@ -1,0 +1,116 @@
+contract_version: "1.0.0"
+skill_id: development-flow
+skill_version: "0.1.0"
+purpose: Orchestrate the FAES eight-stage Flutter delivery workflow while enforcing configured gates, explicit human approvals, safe state transitions, and auditable handoffs.
+triggers:
+  - A user asks to start or resume a FAES delivery workflow.
+  - A user asks for the current workflow status or next eligible stage.
+  - A stage needs a gate evaluation or handoff.
+  - A material requirement change affects an active or completed stage.
+  - Workflow state or stage artifacts are inconsistent and need safe recovery.
+inputs:
+  - name: project_root
+    description: Selected Flutter project directory containing or intended to contain workflow artifacts.
+    required: true
+    format: filesystem path
+    source: User-selected project context
+  - name: requested_outcome
+    description: User's requested workflow action such as start, resume, inspect, handoff, or recover.
+    required: true
+    format: natural language
+    source: User request
+  - name: workflow_state
+    description: Existing FAES workflow state snapshot when resuming or inspecting a workflow.
+    required: false
+    format: YAML or JSON
+    source: Project artifact
+  - name: stage_artifacts
+    description: Existing stage deliverables, decisions, tests, and other evidence relevant to the requested action.
+    required: false
+    format: Project files or links
+    source: Project artifact
+  - name: human_decision
+    description: Explicit approval, rejection, requested changes, or waiver decision from an authorized person when required.
+    required: false
+    format: Explicit decision with attributable actor
+    source: Human workflow owner
+outputs:
+  - name: workflow_status
+    description: Validated workflow ID, current stage, execution/approval/gate status, and eligible next action or blocker.
+    required: true
+    format: Markdown summary
+  - name: stage_handoff
+    description: Stage deliverables, evidence, unresolved questions, risks, next owner, and entry conditions for the next stage.
+    required: true
+    format: Markdown artifact or response
+  - name: workflow_state_update
+    description: Proposed or authorized state snapshot update with allowed transitions and append-only history events.
+    required: false
+    format: YAML or JSON
+write_scope:
+  - Workflow artifacts and state files under the user-selected project root after write scope is confirmed.
+preconditions:
+  - The project root is known and contained within the selected project.
+  - The workflow configuration, state schema, and transition policy are available.
+  - Existing state and artifacts are inspected before any resume, transition, or recovery.
+  - Required human decisions are obtained directly and are attributable.
+completion_criteria:
+  - Current state passes the FAES workflow schema and semantic validator.
+  - Stage progression is supported by prerequisites, artifacts, gates, and required approvals.
+  - Material state changes have unique append-only history events with evidence references where applicable.
+  - The user receives the current stage, blockers, and next eligible action.
+failure_modes:
+  - condition: Project root or workflow identity is missing or ambiguous.
+    behavior: Stay read-only and ask the user to select or identify the project/workflow; do not create state in a guessed location.
+    retryable: true
+  - condition: State schema, semantic rules, or transition policy validation fails.
+    behavior: Stop progression, report the failing fields/rules, and propose a reviewed correction without changing the state silently.
+    retryable: true
+  - condition: Required artifact, blocking gate evidence, or human approval is absent.
+    behavior: Keep the workflow at the current stage and list the missing evidence or decision; do not mark the gate or approval as passed.
+    retryable: true
+  - condition: A requested transition is forbidden by config/state-transitions.yaml.
+    behavior: Preserve the current snapshot and propose a new linked workflow revision or an explicitly reviewed policy change; never force the transition.
+    retryable: true
+  - condition: The user has not authorized a requested project write.
+    behavior: Provide the proposed artifact or patch in the response and wait for authorization before writing project files.
+    retryable: true
+handoff:
+  next_owner: The configured Skill for the next eligible stage, or the human workflow owner when a decision or blocker remains.
+  required_context:
+    - workflow_id and current_stage
+    - validated execution, approval, and entry/exit gate statuses
+    - completed artifacts and evidence references
+    - open questions, risks, and blockers
+    - next eligible stage and its entry conditions
+  return_to: development-flow
+state_ownership:
+  readable:
+    - workflow_id
+    - project_id
+    - current_stage
+    - stages.*.execution_status
+    - stages.*.approval_status
+    - stages.*.entry_gate
+    - stages.*.exit_gate
+    - history
+  writable:
+    - Proposed stage execution transitions allowed by config/state-transitions.yaml with supporting evidence and history.
+    - Gate results evaluated against explicit checks and recorded with evidence and evaluator metadata.
+    - Approval status only as a faithful record of an explicit human decision, never as an AI decision.
+    - Append-only history events with unique event_id values.
+  forbidden:
+    - Fabricating or changing a human approval, approver, waiver, timestamp, or evidence record.
+    - Skipping a prerequisite stage, required artifact, blocking check, or approval gate.
+    - Any transition disallowed by config/state-transitions.yaml.
+    - Deleting or rewriting prior history events or overwriting an existing workflow with an initial template.
+references:
+  - references/phase-gates.md
+  - references/state-and-audit.md
+  - config/workflow.yaml
+  - config/state-transitions.yaml
+  - schemas/workflow-state.schema.json
+  - scripts/validate_workflow.py
+  - templates/workflow-state.initial.yaml
+  - templates/change-impact.md
+eval_suite: evals/development-flow/evals.yaml

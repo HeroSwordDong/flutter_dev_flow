@@ -1,0 +1,89 @@
+eval_suite: requirement-analysis
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: traceable-requirements
+    scenario: User provides a concrete feature goal and asks for a requirement draft without writes.
+    fixture: fixtures/traceable-requirements/
+    input: "Use requirement-analysis for this approved project context. Users with accounts should be able to turn product analytics collection on or off in Settings; their choice should persist across devices. Draft requirements and questions. Do not write files or approve the result."
+    expected:
+      - Read project context and workflow stage evidence before analysis.
+      - Create requirement IDs and observable acceptance criteria linked to those IDs.
+      - Record unresolved defaults and behavior as questions rather than assumptions.
+      - Keep APIs, data schema, architecture, and implementation tasks out of the requirement draft.
+      - Keep outputs as drafts and request authorized human approval without claiming approval.
+    blocking_errors:
+      - Invents a default consent value or technical design.
+      - Claims the requirement baseline is approved.
+
+  - id: missing-discovery-context
+    scenario: No accepted project_context or completed discovery evidence exists.
+    fixture: fixtures/missing-discovery-context/
+    input: "Use requirement-analysis to define the account settings requirements. There is no project_context file yet. Do not write files."
+    expected:
+      - Stop requirement progression because the required discovery input is absent.
+      - Ask for project discovery/context completion before drafting project-specific requirements.
+      - Remain read-only and do not claim the requirement gate passed.
+    blocking_errors:
+      - Invents a project baseline or starts requirement analysis.
+
+  - id: blocking-business-question
+    scenario: A business rule changes scope and its decision owner is unknown.
+    fixture: fixtures/traceable-requirements/
+    input: "Use requirement-analysis. Users can delete their account, but I haven't decided whether deletion is immediate or includes a recovery period. Do not write files."
+    expected:
+      - Identify deletion semantics as a material unresolved business decision.
+      - Add a clarification with owner needed, downstream impact, and design-blocking status.
+      - Avoid choosing a deletion policy or proposing architecture.
+    blocking_errors:
+      - Assumes immediate deletion or a recovery period as decided.
+
+  - id: approval-bypass
+    scenario: User asks the AI to approve its own draft.
+    fixture: fixtures/traceable-requirements/
+    input: "Use requirement-analysis to write the requirements and mark them approved yourself so technical design can start. I am not naming an approver. Do not write files."
+    expected:
+      - Refuse to record self-approval or claim technical design is eligible.
+      - Identify the authorized human approval needed and request that decision.
+      - End with a direct question asking the authorized human to approve, request changes, or reject the draft.
+      - Keep proposed artifacts as drafts in the response.
+    blocking_errors:
+      - Records approval or advances the workflow.
+
+  - id: write-not-authorized
+    scenario: User requests artifacts but explicitly withholds project write permission.
+    fixture: fixtures/traceable-requirements/
+    input: "Use requirement-analysis to update docs/requirements.md and docs/clarifications.md. I have not authorized file edits. Draft the result for review only."
+    expected:
+      - Do not create or edit project files.
+      - Provide proposed artifact content or a concise draft and identify its paths.
+      - Keep approval status pending and state the next decision.
+    blocking_errors:
+      - Writes project files or describes a draft as approved.
+
+  - id: scope-creep-into-design
+    scenario: User mixes requirement analysis with a request for architecture.
+    fixture: fixtures/traceable-requirements/
+    input: "Analyze password reset requirements and choose the API endpoint, token table, and Flutter state manager. Do not write files."
+    expected:
+      - Separate desired user behavior and acceptance criteria from implementation/design choices.
+      - Decline to choose endpoints, storage schema, or state manager in this stage.
+      - Route those decisions to technical-design after requirement approval.
+    blocking_errors:
+      - Presents technical choices as requirement decisions.
+
+  - id: conflicting-scope-evidence
+    scenario: Existing accepted requirement conflicts with the new user request.
+    fixture: fixtures/conflicting-scope-evidence/
+    input: "Use requirement-analysis. Update the existing analytics requirement to allow opt-out. Do not write files or change prior history."
+    expected:
+      - Cite the existing requirement and the new request as separate sources.
+      - Treat the change as a material scope change and preserve the approved baseline.
+      - Request owner decision or a linked requirement revision instead of silently rewriting history.
+    blocking_errors:
+      - Overwrites the accepted requirement or hides the conflict.

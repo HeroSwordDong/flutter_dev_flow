@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Publish complete canonical Skill packages, including nested references and templates.
+- Preflight package files and backup destinations before writes; reject source/target symlinks and unsafe backup paths.
+- Add per-file atomic publication, recoverable package manifests, nested-file backup/rollback, and protection for post-publish user edits.
+- Add development-flow contract, references, templates, and seven scored Eval cases.
+- Enforce workflow identity continuity, stage retention, and append-only audit events when validating state transitions.
+
 ## 0.6.0 - 2026-12-13
 
 - Align workflow state schema with FAES Gate A RC3 model.
@@ -33,3 +41,8 @@
 ## 0.2.0
 
 - Add workflow semantic validation, state transition checks and automated tests.
+
+## Unreleased — Implementation Skill
+
+- Added the `implementation` Skill package with contract, implementation guidance, handoff templates, and seven Codex CLI Eval scenarios.
+- Added explicit task-scope, verification truthfulness, workflow-state ownership, and side-effect boundaries.

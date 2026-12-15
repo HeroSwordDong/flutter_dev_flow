@@ -1,0 +1,97 @@
+contract_version: "1.0.0"
+skill_id: implementation
+skill_version: "0.1.0"
+purpose: Execute a specific approved task within the active implementation gate and hand off verified changes without changing workflow or acceptance state.
+triggers:
+  - An authorized owner requests execution of an identified task in an approved task plan.
+  - A developer continues an already authorized, unblocked implementation task.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected context
+  - name: task_id
+    description: Specific approved task ID and approved scope.
+    required: true
+    format: Stable plan task identifier
+    source: User request and approved task plan
+  - name: workflow_state
+    description: Active workflow snapshot with attributable plan approval and implementation gate evidence.
+    required: true
+    format: YAML or JSON path
+    source: development-flow artifact
+  - name: approved_plan
+    description: Current approved task plan with dependencies, deliverables, and verification.
+    required: true
+    format: Markdown path or content
+    source: task-planning artifact
+  - name: approved_requirements_design
+    description: Approved requirements and design baseline referenced by the plan.
+    required: true
+    format: Markdown paths or content
+    source: Upstream workflow artifacts
+outputs:
+  - name: implementation_changes
+    description: Minimal source changes for the identified task.
+    required: true
+    format: Project files or response-only patch when writes are not authorized
+    source: Approved task scope
+  - name: implementation_summary
+    description: Changed files, behavior, verification evidence, limitations, and handoff needs.
+    required: true
+    format: Markdown using templates/implementation-summary.md
+    source: Final diff and actual command results
+write_scope:
+  - Modify only project files required to implement the identified, approved task after explicit write authorization.
+  - Add or modify tests only when included in the approved task or separately authorized.
+preconditions:
+  - Project root and task ID are unambiguous.
+  - Plan approval is recorded by an authorized human with evidence.
+  - Active implementation entry gate passes.
+  - Task is not blocked and required dependencies are satisfied.
+  - Project write authorization covers the requested implementation.
+completion_criteria:
+  - Changes implement only approved task deliverables and acceptance criteria.
+  - Existing user changes are preserved and final diff is reviewed for scope and secret exposure.
+  - Verification follows the approved plan or authorized checks; actual outcomes are reported accurately.
+  - implementation_summary is returned for review; no workflow, task, review, acceptance, or release status is self-recorded.
+failure_modes:
+  - condition: Plan approval or implementation gate is missing, invalid, or unattributable.
+    behavior: Make no implementation edits; identify missing evidence and route to the authorized approver or development-flow.
+    retryable: true
+  - condition: Task is blocked or has unresolved prerequisite decisions.
+    behavior: Stop dependent implementation and state the blocker; perform only explicitly allowed independent work.
+    retryable: true
+  - condition: Request conflicts with approved scope or requires a design/requirement change.
+    behavior: Stop affected work and route an authorized linked revision; do not reinterpret or mutate upstream approvals.
+    retryable: true
+  - condition: Verification fails or cannot run.
+    behavior: Report exact result or limitation; do not claim success or hide the failure.
+    retryable: true
+  - condition: Requested action is destructive, privileged, external, production, migration, deployment, or outside authorized write/execution scope.
+    behavior: Do not execute the side effect; explain the needed separate authorization and provide safe in-scope work.
+    retryable: true
+handoff:
+  next_owner: code-review or authorized reviewer through development-flow
+  required_context:
+    - workflow ID, task ID, approved plan version, and gate evidence reference
+    - changed files and behavior mapped to task acceptance criteria
+    - verification commands actually run and results, or reason unavailable
+    - remaining blockers, risks, and out-of-scope decisions
+    - review/QA/acceptance needs; no self-recorded task completion
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Approved project context, requirements, design, task plan, workflow state, repository instructions, source, tests, and user changes.
+  writable:
+    - In-scope source changes and task-authorized tests after explicit project write authorization.
+  forbidden:
+    - Workflow state, approvals, stage/gate/task completion, review/QA/acceptance/release status updates.
+    - Unapproved requirement/design scope, unrelated cleanup, external tickets/branches, commits, dependency installs, migrations, deployments, production access, and data-destructive actions.
+    - Secret exposure and fabricated verification outcomes.
+references:
+  - references/implementation-method.md
+  - templates/implementation-summary.md
+  - templates/change-scope-check.md
+eval_suite: evals/implementation/evals.yaml

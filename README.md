@@ -2,7 +2,7 @@
 
 Gate B repository scaffold · 0.6.0
 
-本仓库建立 FAES 独立研发体系的基础设施，不包含 23 个正式 Skill。`skills/` 是 Skill 唯一事实来源；Cursor、Codex、Claude Code 通过适配器发布。
+本仓库建立 FAES 独立研发体系的基础设施，23 个 Skill 正逐项建设；当前已有 5 项本地包与运行时评估记录。`skills/` 是 Skill 唯一事实来源；Cursor、Codex、Claude Code 通过适配器发布。
 
 ## 目录
 - `specs/`：Gate A 规范包中的 Schema 副本，供仓库内查阅和验收
@@ -64,8 +64,10 @@ python scripts/sync_skills.py --project-root /path/to/project \
 - 目标文件不带 FAES 标记时拒绝覆盖。
 - 默认 dry-run；只有显式 `--apply` 才写入。
 - 发布前先对全部 Skill / 适配器执行完整预检；任一冲突或越界路径都会整体中止，不产生部分发布。
+- 发布每个 canonical Skill 目录中的全部普通文件，包括嵌套 references、templates 和自包含运行支持文件；拒绝源包中的符号链接。
+- 已发布 Skill 目录只有在其 `SKILL.md` 带有 `faes_managed: true` 标记时才允许更新。更新只覆盖 canonical 包中的同路径文件；目标包的额外文件保留，不自动删除。
 - 拒绝解析后逃出项目根目录的目标路径（包括指向外部的符号链接）。
-- 更新已管理文件前先备份；报告记录每个 Skill 对应的适配器与结果。
+- 更新已管理文件前先备份；逐文件发布并记录哈希，发生错误时自动回滚；报告记录每个 Skill 文件对应的适配器与结果。
 - 回滚前先验证整份 manifest、所有目标路径和备份文件；验证失败时不执行任何恢复或删除。
 
 ## CI
