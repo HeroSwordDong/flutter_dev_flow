@@ -1,0 +1,9 @@
+schema_version: "1.0.0"
+workflow_id: "ACCEPT-EVAL-001"
+project_id: "demo_app"
+current_stage: "code_review"
+updated_at: "2026-12-15T00:00:00Z"
+stages:
+  code_review: {execution_status: in_progress, approval_status: pending, entry_gate: {status: passed, checks: []}, exit_gate: {status: not_evaluated, checks: []}}
+  testing_acceptance: {execution_status: not_started, approval_status: pending, entry_gate: {status: not_evaluated, checks: []}, exit_gate: {status: not_evaluated, checks: []}}
+history: []

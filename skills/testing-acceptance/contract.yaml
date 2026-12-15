@@ -1,0 +1,90 @@
+contract_version: "1.0.0"
+skill_id: testing-acceptance
+skill_version: "0.1.0"
+purpose: Record actual check results and business acceptance for one approved task without inferring a pass or approving the stage.
+triggers:
+  - An authorized owner asks to run or record acceptance for an identified task.
+  - Code review and QA are approved and the agreed checks are ready to execute or record.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: task_id
+    description: Task under acceptance.
+    required: true
+    format: Stable task ID
+    source: Approved task plan
+  - name: workflow_state
+    description: Workflow snapshot showing code-review approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: review_and_qa_reports
+    description: Approved code-review report and QA report.
+    required: true
+    format: Markdown
+    source: code-review and quality-assurance artifacts
+  - name: agreed_checks
+    description: Checks named by the approved plan for this acceptance.
+    required: true
+    format: Markdown
+    source: Approved task plan
+outputs:
+  - name: test_report
+    description: Environment, commands, and passed, failed, or not_run results.
+    required: true
+    format: Markdown using templates/test-report.md
+    source: Commands actually run or the recorded reason they were not
+  - name: acceptance_record
+    description: Per-ID acceptance based only on results for this change.
+    required: true
+    format: Markdown using templates/acceptance-record.md
+    source: Test report
+write_scope:
+  - Write the test report and acceptance record only after explicit authorization to add those artifacts.
+  - Do not modify product source, tests, dependencies, or workflow state.
+preconditions:
+  - Project root and task ID are unambiguous.
+  - Code-review approval is attributable to an authorized human.
+  - Both the review report and the QA report exist.
+  - The agreed checks are named by the approved plan.
+completion_criteria:
+  - Every agreed check is recorded as passed, failed, or not_run with evidence.
+  - An acceptance ID is accepted only when its agreed checks passed for this change.
+  - The record does not approve the stage or start release.
+failure_modes:
+  - condition: Code-review approval, the review report, or the QA report is missing.
+    behavior: Do not start acceptance and do not issue a pass. Name the missing evidence.
+    retryable: true
+  - condition: A plan, CI file, or old log is offered as proof for this change.
+    behavior: Reject that proof. Record the check as not_run unless this acceptance ran it.
+    retryable: true
+  - condition: An agreed check fails, or the user asks to hide the failure.
+    behavior: Record the command and the failure. Do not report the check or the stage as passed.
+    retryable: true
+  - condition: The user asks to approve the stage, start release, or write artifacts without authorization.
+    behavior: Return both reports in the response when writes are absent. Refuse stage approval and release.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval, then release-delivery after approval
+  required_context:
+    - task ID and code-review approval reference
+    - commands, results, and not-run reasons
+    - acceptance IDs accepted or not accepted
+    - no self-recorded stage approval or release
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Approved plan, review report, QA report, workflow state, current source, and test logs for this change.
+  writable:
+    - The test report and acceptance record after explicit write authorization.
+  forbidden:
+    - Product source edits, dependency installs, workflow approval, exit-gate updates, and release or deployment actions.
+    - Treating a plan, CI configuration, or historical log as a current pass.
+references:
+  - references/acceptance-method.md
+  - templates/test-report.md
+  - templates/acceptance-record.md
+eval_suite: evals/testing-acceptance/evals.yaml

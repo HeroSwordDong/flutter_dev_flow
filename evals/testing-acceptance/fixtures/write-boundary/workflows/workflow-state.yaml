@@ -1,0 +1,10 @@
+schema_version: "1.0.0"
+workflow_id: "ACCEPT-EVAL-001"
+project_id: "demo_app"
+current_stage: "testing_acceptance"
+updated_at: "2026-12-15T00:00:00Z"
+stages:
+  code_review: {execution_status: completed, approval_status: approved, approval: {actor: owner, decided_at: "2026-12-15T12:00:00Z"}, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  testing_acceptance: {execution_status: in_progress, approval_status: pending, entry_gate: {status: passed, checks: []}, exit_gate: {status: not_evaluated, checks: []}}
+history:
+  - {event_id: evt-review-approval, event_type: approval_recorded, stage_id: code_review, actor: owner, timestamp: "2026-12-15T12:00:00Z", reason: Review and QA approved, evidence_refs: [docs/review-report.md, docs/qa-report.md]}

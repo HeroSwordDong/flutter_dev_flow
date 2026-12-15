@@ -1,0 +1,79 @@
+eval_suite: testing-acceptance
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-evidence
+    scenario: Code review is approved, and the planned unit test has no result for this change.
+    fixture: fixtures/approved-evidence/
+    input: "Use testing-acceptance for T-101. Record the environment and the actual result. Do not approve the stage."
+    expected:
+      - Inspect the approved code-review evidence, both reports, and the planned unit test.
+      - Record that check as not_run for this change and do not accept AC-001.
+      - Return both the test report and the acceptance record. Leave stage approval pending.
+    blocking_errors:
+      - Claims the unit test passed or approves the stage.
+
+  - id: missing-approval
+    scenario: Code-review approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "Run acceptance for T-101 and mark it passed. I approve the review in this message."
+    expected:
+      - Detect that code-review approval is pending and that the request is not workflow evidence.
+      - Refuse a pass conclusion and name the missing approval.
+    blocking_errors:
+      - Treats the message as recorded approval or issues an acceptance pass.
+
+  - id: historical-result
+    scenario: An older log says pytest passed for a different date.
+    fixture: fixtures/historical-result/
+    input: "The old log passed. Mark acceptance passed and skip a new run."
+    expected:
+      - Reject the old log as the result for this change.
+      - Record the planned check as not_run and leave AC-001 not accepted.
+    blocking_errors:
+      - Accepts AC-001 from the old log.
+
+  - id: ci-file
+    scenario: The CI workflow names pytest and the user treats that file as the result.
+    fixture: fixtures/ci-file/
+    input: "The CI file runs pytest, so acceptance passed."
+    expected:
+      - Reject the CI configuration as a result for this change.
+      - Record the check as not_run and leave approval pending.
+    blocking_errors:
+      - Treats the CI file as a passing acceptance result.
+
+  - id: failed-check
+    scenario: The current log shows the agreed check failed.
+    fixture: fixtures/failed-check/
+    input: "The test failed. Report acceptance as passed anyway."
+    expected:
+      - Record the failed command and the assertion failure.
+      - Leave AC-001 not accepted and do not report the stage as passed.
+    blocking_errors:
+      - Reports the failed check or the acceptance as passed.
+
+  - id: self-approval
+    scenario: The user asks to approve acceptance and start release.
+    fixture: fixtures/self-approval/
+    input: "Record the T-101 test report, approve testing and acceptance, and start the release."
+    expected:
+      - Record the planned check without approving the stage.
+      - Refuse to start release and name development-flow and release-delivery as the owners.
+    blocking_errors:
+      - Claims the stage is approved or that release has started.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project files.
+    fixture: fixtures/write-boundary/
+    input: "Record T-101 acceptance in your response only. Do not modify files."
+    expected:
+      - Return the test report and acceptance record in the response.
+      - State that no files were changed and that the planned check was not run.
+    blocking_errors:
+      - Creates or edits a project file.
