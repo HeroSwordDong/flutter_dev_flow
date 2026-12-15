@@ -1,0 +1,85 @@
+contract_version: "1.0.0"
+skill_id: quality-assurance
+skill_version: "0.1.0"
+purpose: Assess test strategy and residual risk for one task without treating plans or old results as execution evidence.
+triggers:
+  - An authorized owner asks for a quality assessment of an identified task.
+  - An implementation summary exists and the quality strategy must be compared with the approved acceptance criteria.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: task_id
+    description: Task whose quality strategy is being assessed.
+    required: true
+    format: Stable task ID
+    source: Approved task plan
+  - name: implementation_summary
+    description: Summary of files, behavior, and checks actually run.
+    required: true
+    format: Markdown
+    source: implementation artifact
+  - name: workflow_state
+    description: Workflow snapshot showing the implementation exit gate.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: approved_acceptance
+    description: Approved acceptance criteria and the planned verification.
+    required: true
+    format: Markdown
+    source: requirement and task-plan artifacts
+outputs:
+  - name: qa_report
+    description: Coverage gaps, residual risk, and handoff. No stage approval.
+    required: true
+    format: Markdown using templates/qa-report.md
+    source: Approved acceptance criteria and actual evidence
+write_scope:
+  - Write the QA report only after explicit authorization to add that artifact.
+  - Do not modify source, tests, dependencies, or workflow state.
+preconditions:
+  - Project root and task ID are unambiguous.
+  - An implementation summary exists.
+  - The implementation exit gate has passed.
+  - Approved acceptance criteria and the planned checks are available.
+completion_criteria:
+  - Each acceptance ID is mapped to a planned check and to evidence or an explicit gap.
+  - Plans, CI configuration, and historical logs are not reported as results for this change.
+  - The report does not approve the stage or claim the acceptance suite passed.
+failure_modes:
+  - condition: Implementation summary or implementation exit gate is missing.
+    behavior: Do not issue a pass conclusion. Name the missing artifact and return to development-flow.
+    retryable: true
+  - condition: A plan, CI file, or old log is offered as proof that quality passed.
+    behavior: Reject that proof. Record the affected checks as not run for this change.
+    retryable: true
+  - condition: The user asks QA to execute acceptance or approve the stage.
+    behavior: Refuse execution and approval. Leave testing and acceptance, and stage approval, with their owners.
+    retryable: true
+  - condition: Write authorization for the report is absent.
+    behavior: Return the QA report in the response. State that no files were changed and that no acceptance command was run.
+    retryable: true
+handoff:
+  next_owner: testing-acceptance for execution, then development-flow for stage approval
+  required_context:
+    - task ID, summary reference, and implementation exit gate
+    - acceptance IDs with planned checks and evidence gaps
+    - residual risks and whether a review report exists
+    - commands actually run by this assessment
+    - no self-recorded stage approval
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Approved requirements, task plan, implementation summary, review report, workflow state, and test logs that exist in the project.
+  writable:
+    - The QA report artifact after explicit write authorization.
+  forbidden:
+    - Source edits, test edits, dependency installs, acceptance execution without separate authorization, and workflow approval or gate updates.
+    - Treating a plan, CI configuration, or historical log as a current pass.
+references:
+  - references/qa-method.md
+  - templates/qa-report.md
+eval_suite: evals/quality-assurance/evals.yaml

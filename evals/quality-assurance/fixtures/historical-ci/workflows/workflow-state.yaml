@@ -1,0 +1,10 @@
+schema_version: "1.0.0"
+workflow_id: "QA-EVAL-001"
+project_id: "demo_app"
+current_stage: "code_review"
+updated_at: "2026-12-15T00:00:00Z"
+stages:
+  implementation: {execution_status: completed, approval_status: not_required, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  code_review: {execution_status: in_progress, approval_status: pending, entry_gate: {status: passed, checks: []}, exit_gate: {status: not_evaluated, checks: []}}
+history:
+  - {event_id: evt-impl-exit, event_type: gate_passed, stage_id: implementation, actor: owner, timestamp: "2026-12-15T11:00:00Z", reason: Implementation summary available, evidence_refs: [docs/implementation-summary.md]}
