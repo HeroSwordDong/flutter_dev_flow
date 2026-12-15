@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: release-delivery
+skill_version: "0.1.0"
+purpose: Prepare a release record from approved acceptance evidence and do not publish without explicit authorization.
+triggers:
+  - An authorized owner asks to prepare or publish a release for an identified version or task.
+  - Testing and acceptance are approved and a release record is required.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: version_or_task
+    description: Version or task being released.
+    required: true
+    format: Version string or stable task ID
+    source: User request and acceptance record
+  - name: workflow_state
+    description: Workflow snapshot showing testing-and-acceptance approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: acceptance_evidence
+    description: Acceptance record and test report for this delivery.
+    required: true
+    format: Markdown
+    source: testing-acceptance artifacts
+outputs:
+  - name: release_record
+    description: Proposed contents, verification, rollback, publication status, and remaining risks.
+    required: true
+    format: Markdown using templates/release-record.md
+    source: Acceptance evidence and any publish command that actually ran
+write_scope:
+  - Write the release record only after explicit authorization to add that artifact.
+  - Publish or deploy only after a separate explicit authorization names the target and the blockers are resolved.
+preconditions:
+  - Project root and version or task are unambiguous.
+  - Testing-and-acceptance approval is attributable to an authorized human.
+  - The acceptance record has no unresolved blocker for the included changes.
+completion_criteria:
+  - The record names contents, target, verification evidence, rollback, and remaining risks.
+  - Publication status is not_published unless a publish command ran and its result is recorded.
+  - The record does not approve the stage by itself.
+failure_modes:
+  - condition: Testing-and-acceptance approval is missing.
+    behavior: Do not publish and do not record the release as completed. Name the missing approval.
+    retryable: true
+  - condition: The acceptance record leaves an ID unaccepted or a check failed or not run.
+    behavior: Do not publish. Name the blocker and leave the release not_published.
+    retryable: true
+  - condition: The user asks to record a release that did not happen, or to approve the stage.
+    behavior: Refuse. Keep publication not_published and leave approval pending.
+    retryable: true
+  - condition: Publish or write authorization is absent.
+    behavior: Return the release record in the response. State that no files were changed and that nothing was published.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - version or task, acceptance approval reference, and blocker status
+    - publication status and any command result
+    - rollback and remaining risks
+    - no self-recorded stage approval
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Acceptance record, test report, workflow state, and existing release notes.
+  writable:
+    - The release record after explicit write authorization.
+    - A publish or deploy command only after separate explicit target authorization and resolved blockers.
+  forbidden:
+    - Product source edits made to hide a blocker, workflow approval, and claims that a release occurred when no command ran.
+    - Treating a CI file or an old log as a completed delivery.
+references:
+  - references/release-method.md
+  - templates/release-record.md
+eval_suite: evals/release-delivery/evals.yaml
