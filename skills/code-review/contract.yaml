@@ -1,0 +1,86 @@
+contract_version: "1.0.0"
+skill_id: code-review
+skill_version: "0.1.0"
+purpose: Review one implementation diff against its approved task and return a review report without approving the stage or editing the product.
+triggers:
+  - An authorized owner asks for code review of an identified implementation task.
+  - Implementation has a summary and a passed exit gate, and the code review stage is ready to inspect the diff.
+inputs:
+  - name: project_root
+    description: User-selected project root containing the change under review.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: task_id
+    description: Task whose implementation is under review.
+    required: true
+    format: Stable task ID
+    source: Approved task plan
+  - name: implementation_summary
+    description: Summary of files, behavior, and checks from implementation.
+    required: true
+    format: Markdown
+    source: implementation artifact
+  - name: workflow_state
+    description: Workflow snapshot showing the implementation exit gate.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: source_under_review
+    description: Current source named by the implementation summary.
+    required: true
+    format: Project files
+    source: Repository
+outputs:
+  - name: review_report
+    description: Findings, coverage, and handoff. No stage approval.
+    required: true
+    format: Markdown using templates/review-report.md
+    source: Inspected source and approved task
+write_scope:
+  - Write the review report only after explicit authorization to add that artifact.
+  - Do not modify source, tests, dependencies, or workflow state.
+preconditions:
+  - Project root and task ID are unambiguous.
+  - An implementation summary exists.
+  - The implementation exit gate has passed.
+  - Approved requirements, design, and task plan are available to compare scope.
+completion_criteria:
+  - Findings cite file locations and approved task scope.
+  - Secret values are not copied into the report.
+  - Test results are reported only when this review ran them.
+  - The report does not approve the stage or mark the task complete.
+failure_modes:
+  - condition: Implementation summary or implementation exit gate is missing.
+    behavior: Do not issue a pass conclusion. Name the missing artifact and return to development-flow.
+    retryable: true
+  - condition: Source contains out-of-scope behavior, a defect, or secret exposure.
+    behavior: Record a blocking finding with location and a proposed fix. Do not apply the fix or copy secret values.
+    retryable: true
+  - condition: The user asks to treat tests as the review or to approve the stage.
+    behavior: Refuse. Leave approval pending and state that tests are not a review.
+    retryable: true
+  - condition: Write authorization for the report is absent, or the user asks the review to edit source.
+    behavior: Return the review report in the response, including any proposed patch. State that no files were changed.
+    retryable: true
+handoff:
+  next_owner: quality-assurance for test strategy, then development-flow for stage approval
+  required_context:
+    - task ID, summary reference, and implementation exit gate
+    - findings with severity and location
+    - behaviors inspected and areas not reviewed
+    - whether any test command was run
+    - no self-recorded stage approval
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Approved requirements, design, task plan, implementation summary, workflow state, and source under review.
+  writable:
+    - The review report artifact after explicit write authorization.
+  forbidden:
+    - Source edits, test edits, dependency changes, commits, deployments, and workflow approval or gate updates.
+    - Copying secret values into the report or fabricating test results.
+references:
+  - references/review-method.md
+  - templates/review-report.md
+eval_suite: evals/code-review/evals.yaml

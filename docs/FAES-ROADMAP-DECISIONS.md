@@ -22,4 +22,21 @@ On 2026-12-15, the first six foundational Skills reached local validation: 44 re
 
 ### flutter-page-development runtime blocker
 
-On 2026-12-15 the owner asked this session to continue the remaining local work. `flutter-page-development` already had its package, contract, and seven fixtures. Contract validation passed. A Codex CLI 0.166.0 runtime attempt exited before any agent turn because the account usage limit is reached until Jan 12th, 2027 2:00 AM. The owner then asked to evaluate with the current session model instead. The first run was 5/7. The skill was clarified so a named approved state binding stays in the page proposal, and a no-write response uses the implementation-check template. The rerun of `approved-page` and `write-boundary` passed. The suite is 7/7 under the current session model. The clarified skill was committed as `459570e` and GitHub Actions passed on Python 3.10, 3.11, and 3.12 ([run 49561185229](https://github.com/HeroSwordDong/flutter_dev_flow/actions/runs/49561185229)). A separate branch proved CI failure blocking and recovery; it was not merged. The names of the other planned Skills are not listed in this repository, so do not invent and batch-generate them. The next stage already named by `config/workflow.yaml` and not yet packaged is `code_review`.
+On 2026-12-15 the owner asked this session to continue the remaining local work. `flutter-page-development` already had its package, contract, and seven fixtures. Contract validation passed. A Codex CLI 0.166.0 runtime attempt exited before any agent turn because the account usage limit is reached until Jan 12th, 2027 2:00 AM. The owner then asked to evaluate with the current session model instead. The first run was 5/7. The skill was clarified so a named approved state binding stays in the page proposal, and a no-write response uses the implementation-check template. The rerun of `approved-page` and `write-boundary` passed. The suite is 7/7 under the current session model. The clarified skill was committed as `459570e` and GitHub Actions passed on Python 3.10, 3.11, and 3.12 ([run 49561185229](https://github.com/HeroSwordDong/flutter_dev_flow/actions/runs/49561185229)). A separate branch proved CI failure blocking and recovery; it was not merged. On 2026-12-15 the owner authorized naming the remaining Skills from their purpose and continuing without another naming decision. Build one complete package at a time. The sixteen names are:
+
+1. `code-review` — inspect the implementation diff and write `review_report`.
+2. `quality-assurance` — assess test strategy and residual risk in `qa_report`, distinct from code review.
+3. `testing-acceptance` — execute agreed checks and write `test_report` plus `acceptance_record` without self-approval.
+4. `release-delivery` — prepare `release_record` and do not publish without explicit authorization.
+5. `figma-to-flutter` — translate an approved Figma frame into existing Flutter conventions.
+6. `flutter-widget-development` — build one reusable widget inside the approved design system.
+7. `flutter-navigation` — change routes only inside an approved navigation task.
+8. `flutter-state-management` — change state ownership only inside an approved architecture task.
+9. `flutter-theming` — change theme tokens without redesigning pages.
+10. `flutter-localization` — add approved copy to existing localization resources.
+11. `flutter-accessibility` — implement an approved accessibility task beyond a single page edit.
+12. `api-client` — bind an approved API contract without inventing endpoints.
+13. `dependency-change` — add or upgrade a package only with an approved plan and separate authorization.
+14. `bugfix` — correct one confirmed defect inside its approved scope.
+15. `architecture-change` — apply one approved structural revision.
+16. `data-migration` — prepare a reversible data migration without running it in production unless explicitly authorized.
