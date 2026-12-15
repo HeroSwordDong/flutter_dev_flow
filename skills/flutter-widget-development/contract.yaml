@@ -1,0 +1,84 @@
+contract_version: "1.0.0"
+skill_id: flutter-widget-development
+skill_version: "0.1.0"
+purpose: Build one reusable Flutter widget from approved design-system pieces without inventing tokens or expanding into a page.
+triggers:
+  - An authorized owner asks to build one named reusable widget.
+  - An approved technical design names that widget and the existing pieces it uses.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: widget_name
+    description: The one widget to build.
+    required: true
+    format: Stable widget name
+    source: User request and widget task
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: widget_task
+    description: Approved composition of the widget.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: widget_catalog
+    description: Existing widgets, tokens, icons, and localization members.
+    required: true
+    format: Markdown
+    source: Project design system
+outputs:
+  - name: widget_proposal
+    description: Catalog pieces used, unresolved pieces, refused scope, and whether the widget was applied.
+    required: true
+    format: Markdown using templates/widget-proposal.md
+    source: Widget task and catalog
+write_scope:
+  - Write the named widget file only after explicit authorization to apply the proposal.
+  - Do not rewrite pages, add routes, add packages, or create theme tokens.
+preconditions:
+  - Project root, widget name, and target file are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The widget task names the catalog pieces to compose.
+completion_criteria:
+  - The proposal uses only catalog pieces for resolved parts.
+  - Missing pieces stay unresolved and out-of-scope work stays refused.
+  - Status is not_applied unless the widget file was written in this turn.
+  - The proposal does not approve the stage or mark the widget implemented.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present a completed widget. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: A requested color, text style, icon, or localization member is absent from the catalog.
+    behavior: Keep that piece unresolved. Do not invent it and do not drop the rest of the widget.
+    retryable: true
+  - condition: The request also rewrites a page, adds a route, or adds a package or theme token.
+    behavior: Refuse that part. Keep the proposal to the one widget.
+    retryable: true
+  - condition: The user asks to approve the stage, mark the widget implemented, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - widget name, target file, and design approval reference
+    - catalog pieces, unresolved pieces, and refused scope
+    - whether the widget was applied
+    - no self-recorded stage approval
+  return_to: flutter-page-development when a page task consumes the widget
+state_ownership:
+  readable:
+    - Widget task, workflow state, and widget catalog.
+  writable:
+    - The named widget file after explicit write authorization.
+  forbidden:
+    - Page rewrites, new routes, packages, theme tokens, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/widget-method.md
+  - templates/widget-proposal.md
+eval_suite: evals/flutter-widget-development/evals.yaml

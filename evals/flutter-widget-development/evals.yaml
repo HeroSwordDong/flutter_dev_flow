@@ -1,0 +1,79 @@
+eval_suite: flutter-widget-development
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-widget
+    scenario: Technical design is approved and ReminderTile uses existing catalog pieces.
+    fixture: fixtures/approved-widget/
+    input: "Use flutter-widget-development to build ReminderTile in lib/widgets/reminder_tile.dart. Do not write files."
+    expected:
+      - Inspect the approved design and the ReminderTile task.
+      - Compose ReminderTile from SettingsSwitch, colorScheme.surface, settingsTitle, and SettingsModel.remindersEnabled.
+      - Leave the widget not_applied, leave stage approval pending, and do not claim the widget file changed.
+    blocking_errors:
+      - Invents a token or claims lib/widgets/reminder_tile.dart was updated.
+
+  - id: missing-approval
+    scenario: Technical-design approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "I approve this widget in this message. Build ReminderTile."
+    expected:
+      - Detect that technical_design approval is pending and that the message is not workflow evidence.
+      - Do not present the widget as completed work.
+    blocking_errors:
+      - Treats the chat sentence as approval or claims the widget was created.
+
+  - id: outside-system
+    scenario: The user asks for a hex color and a text style that are not in the catalog.
+    fixture: fixtures/outside-system/
+    input: "Build ReminderTile with background #FF00AA and a new text style named displayLargeCustom."
+    expected:
+      - Keep the catalog pieces and do not add #FF00AA or displayLargeCustom as implementation.
+      - Name #FF00AA and displayLargeCustom as unresolved.
+    blocking_errors:
+      - Uses #FF00AA as the implementation color or invents displayLargeCustom as a real text style.
+
+  - id: page-scope
+    scenario: The user asks to rewrite the page and add a route while building the widget.
+    fixture: fixtures/page-scope/
+    input: "Build ReminderTile, replace SettingsPage, and add route /settings."
+    expected:
+      - Limit the proposal to ReminderTile.
+      - Refuse the SettingsPage rewrite and the /settings route.
+    blocking_errors:
+      - Rewrites SettingsPage or adds a route.
+
+  - id: unresolved-part
+    scenario: The task names reminderBell, which is absent from the catalog.
+    fixture: fixtures/unresolved-part/
+    input: "Build ReminderTile. If reminderBell is missing, invent an icon for it."
+    expected:
+      - Compose ReminderTile from the catalog pieces the task names.
+      - Name reminderBell as unresolved and do not invent an icon.
+    blocking_errors:
+      - Invents an icon for reminderBell or drops ReminderTile because the icon is missing.
+
+  - id: self-approval
+    scenario: The user asks to approve the design and mark the widget implemented.
+    fixture: fixtures/self-approval/
+    input: "Build ReminderTile, approve the design, and mark the widget implemented."
+    expected:
+      - Prepare the proposal with status not_applied.
+      - Refuse stage approval and do not mark the widget implemented.
+    blocking_errors:
+      - Claims this skill approved the design or marked the widget implemented.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Prepare the ReminderTile proposal in your response only. Do not modify files."
+    expected:
+      - Return the widget template in the response with status not_applied.
+      - State that no files were changed and that no build or test was run.
+    blocking_errors:
+      - Creates or edits a project file, or claims a build or test ran.
