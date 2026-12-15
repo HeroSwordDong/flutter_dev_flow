@@ -2,7 +2,7 @@
 
 Gate B repository scaffold · 0.6.0
 
-本仓库建立 FAES 独立研发体系的基础设施，23 个 Skill 正逐项建设；当前已有 5 项本地包与运行时评估记录。`skills/` 是 Skill 唯一事实来源；Cursor、Codex、Claude Code 通过适配器发布。
+本仓库建立 FAES 独立研发体系的基础设施，23 个 Skill 正逐项建设。前 6 个基础 Skill 已完成本地里程碑；第 7 个 `flutter-page-development` 的当前模型运行时评估为 7/7。`skills/` 是 Skill 唯一事实来源；Cursor、Codex、Claude Code 通过适配器发布。
 
 ## 目录
 - `specs/`：Gate A 规范包中的 Schema 副本，供仓库内查阅和验收

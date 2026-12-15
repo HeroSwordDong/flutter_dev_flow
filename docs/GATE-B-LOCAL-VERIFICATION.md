@@ -39,6 +39,8 @@
 | `technical-design` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/technical-design/eval-results-0.1.0.md` |
 | `task-planning` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/task-planning/eval-results-0.1.0.md` |
 | `implementation` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/implementation/eval-results-0.1.0.md` |
+| `flutter-page-development` 当前模型 Skill Evals | PASS | 2026-12-15 用当前会话模型在只读临时夹具上评估。澄清后 7 个用例全部重跑通过，夹具页面文件未改。见 `evals/flutter-page-development/eval-results-0.1.0.md`。同日 Codex CLI 因用量限制未能开跑。 |
+| 同步安全与恢复 | PASS | 2026-12-15 在临时项目中执行：无 `faes_managed: true` 的同名文件导致发布退出 1，原文件哈希不变，且没有写入其他 Skill。dry-run 前后文件哈希一致。apply 后备份目录含 `manifest.json`，Cursor 目标写出 45 个文件；rollback 后这些文件为 0。缺失 manifest、非法 manifest、缺失备份文件均退出 2，目标文件哈希不变。此记录不把 `docs/GATE-B-ACCEPTANCE.md` 的总验收改为 `passed`。 |
 
 | GitHub Actions 远程矩阵 | PASS | 提交 `ae60810` 的 [FAES CI run #2](https://github.com/HeroSwordDong/flutter_dev_flow/actions/runs/49520765064)；Python 3.10、3.11、3.12 三个任务全部成功。首次运行暴露 pip 缓存路径配置问题，已修复。|
 

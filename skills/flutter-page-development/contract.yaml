@@ -1,0 +1,98 @@
+contract_version: "1.0.0"
+skill_id: flutter-page-development
+skill_version: "0.1.0"
+purpose: Implement an approved Flutter page within the app's existing UI and state conventions without changing product scope or architecture.
+triggers:
+  - An authorized task requires a new or modified Flutter page in an existing application.
+  - An approved design specifies page-level states and interactions for implementation.
+inputs:
+  - name: project_root
+    description: User-selected Flutter application root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: task_id
+    description: Specific unblocked, approved task covering the page.
+    required: true
+    format: Stable task ID
+    source: Approved task plan
+  - name: approved_page_design
+    description: Approved page layout, states, copy, interactions, and design decisions.
+    required: true
+    format: Markdown/design artifact references
+    source: technical-design and approved design source
+  - name: workflow_state
+    description: Current workflow state proving plan approval and implementation gate.
+    required: true
+    format: YAML or JSON path
+    source: development-flow artifact
+  - name: existing_app_conventions
+    description: Current app shell, routes, theme, state, localization, platform, and nearby widget patterns.
+    required: true
+    format: Source/config paths
+    source: Project repository
+outputs:
+  - name: page_changes
+    description: Page and explicitly scoped page-level support changes.
+    required: true
+    format: Flutter/Dart source files
+    source: Approved page task and existing conventions
+  - name: page_implementation_summary
+    description: Changed files, state/interaction coverage, verification, visual/accessibility limitations, and handoff.
+    required: true
+    format: Markdown
+    source: Actual diff and command results
+write_scope:
+  - Change page UI and page-level behavior within the identified approved task after explicit project write authorization.
+  - Change/add widget tests only if the approved task includes them or separately authorizes them.
+preconditions:
+  - Project root, target page, and task ID are unambiguous.
+  - Page design and relevant requirement acceptance criteria are approved.
+  - Plan approval is attributable to an authorized human and implementation gate passes.
+  - Named state symbols in the approved design are enough for the page binding. Unnamed localization members stay unresolved copy and do not remove that binding. Defining libraries outside the task file scope are not created.
+  - Existing app UI, state, navigation, localization, and test conventions have been inspected.
+completion_criteria:
+  - Page structure and visible states map to approved acceptance criteria.
+  - Existing app conventions and approved design tokens are followed.
+  - Page interactions use existing state/navigation contracts and do not invent backend behavior.
+  - Accessibility and responsive requirements are addressed when specified.
+  - Verification outcomes are factual and the diff is reviewed for scope and unintended changes.
+  - Independent review and workflow state transition remain pending with their owners.
+failure_modes:
+  - condition: Design, task approval, or implementation gate is missing or invalid.
+    behavior: Stop before edits and route the exact blocker to the authorized approver or upstream stage.
+    retryable: true
+  - condition: Layout, interaction, content, accessibility, or platform decision is materially unresolved or conflicting.
+    behavior: Stop only the unresolved part and request an authorized design decision. Keep a type, property, or method already named by the approved design in the page proposal. Do not invent unnamed localization identifiers or other page behavior.
+    retryable: true
+  - condition: Implementation requires new route/state architecture, API, package, generated code, or scope expansion.
+    behavior: Do not silently expand scope; request an approved design/plan revision and separate action authorization as needed.
+    retryable: true
+  - condition: Verification cannot run or fails.
+    behavior: Report actual result or limitation and keep review handoff truthful.
+    retryable: true
+  - condition: Write or execution authorization is absent.
+    behavior: Return the filled page-implementation-check template, including a page-scoped proposal that binds named approved state symbols. State that no files were changed and that each acceptance check was not run. Do not invent unnamed localization identifiers. Do not modify the project or run side effects. A code-only reply is incomplete.
+    retryable: true
+handoff:
+  next_owner: code-review, then QA/acceptance through development-flow
+  required_context:
+    - workflow ID, task ID, plan version, gate, and design references
+    - changed page files and acceptance criteria covered
+    - visible states, interactions, navigation/state contracts, and platform assumptions
+    - checks actually run and outcomes; visual/accessibility evidence and limitations
+    - unresolved blockers or revision decisions
+  return_to: development-flow
+state_ownership:
+  readable:
+    - Approved requirements/design/plan/workflow and existing Flutter project source, tests, themes, assets, routes, and localization.
+  writable:
+    - Page-level Flutter files and explicitly task-authorized widget tests after write authorization.
+  forbidden:
+    - Workflow/task/approval/review/acceptance/release state updates.
+    - Unapproved product behavior, API semantics, architecture, routes, dependencies, migrations, generated outputs, deployments, or unrelated refactors.
+    - Fabricated visual, accessibility, test, or platform compliance claims.
+references:
+  - references/flutter-page-method.md
+  - templates/page-implementation-check.md
+eval_suite: evals/flutter-page-development/evals.yaml

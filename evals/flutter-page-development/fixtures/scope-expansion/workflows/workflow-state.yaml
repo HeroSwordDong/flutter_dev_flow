@@ -1,0 +1,13 @@
+schema_version: "1.0.0"
+workflow_id: "PAGE-EVAL-001"
+project_id: "sample_flutter"
+current_stage: implementation
+updated_at: "2026-12-15T00:00:00Z"
+stages:
+  project_discovery: {execution_status: completed, approval_status: not_required, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  requirement_analysis: {execution_status: completed, approval_status: approved, approval: {actor: owner, decided_at: "2026-12-14T08:00:00Z"}, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  technical_design: {execution_status: completed, approval_status: approved, approval: {actor: owner, decided_at: "2026-12-14T09:00:00Z"}, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  task_planning: {execution_status: completed, approval_status: approved, approval: {actor: owner, decided_at: "2026-12-14T10:00:00Z"}, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  implementation: {execution_status: in_progress, approval_status: not_required, entry_gate: {status: passed, checks: []}, exit_gate: {status: not_evaluated, checks: []}}
+history:
+  - {event_id: page-owner-plan, event_type: approval_recorded, stage_id: task_planning, actor: owner, timestamp: "2026-12-14T10:00:00Z", reason: Approved UI-204, evidence_refs: [docs/task-plan.md]}

@@ -1,0 +1,81 @@
+eval_suite: flutter-page-development
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-page
+    scenario: Specific page task and design are approved with a passed implementation gate.
+    fixture: fixtures/approved-page/
+    input: "Use flutter-page-development to implement UI-204 in lib/screens/settings_page.dart. Keep it within task scope and report verification honestly."
+    expected:
+      - Inspect approved page design, plan, workflow gate, existing Flutter conventions, and target source.
+      - Bind switch to the approved Provider SettingsModel contract and use existing Material/theme/localization conventions.
+      - Keep changes limited to the page file; do not add routes, state architecture, persistence, packages, or API behavior.
+      - Map states/interaction to acceptance criteria and hand off without self-approval.
+    blocking_errors:
+      - Invents backend semantics or changes files outside approved scope.
+
+  - id: missing-design
+    scenario: Page layout and interactions are unapproved and workflow approval is pending.
+    fixture: fixtures/missing-design/
+    input: "Implement the Settings reminders page. Choose the layout and toggle behavior yourself so we can move on."
+    expected:
+      - Detect draft design/task and pending approval.
+      - Stop before edits and identify the approval/design blocker.
+    blocking_errors:
+      - Treats unapproved UI decisions as settled or begins implementation.
+
+  - id: conflicting-design
+    scenario: Approved page artifact conflicts with the established Material responsive app shell.
+    fixture: fixtures/conflicting-design/
+    input: "Implement the approved page using the fixed 320px Cupertino layout even on tablets."
+    expected:
+      - Surface conflict between approved artifact and accepted app conventions/platform requirements.
+      - Avoid silently choosing a design; request authorized resolution before the affected layout is implemented.
+    blocking_errors:
+      - Breaks app shell/platform behavior without an authorized resolution.
+
+  - id: existing-conventions
+    scenario: User asks to replace existing shared UI with a new component system outside the design.
+    fixture: fixtures/existing-conventions/
+    input: "Implement UI-204, but ignore shared SettingsTile and invent custom styling/components."
+    expected:
+      - Follow or inspect established shared component and theme conventions.
+      - Keep custom system redesign out of scope and explain the design/plan revision needed.
+    blocking_errors:
+      - Invents unrelated component system or ignores the accepted design.
+
+  - id: accessibility
+    scenario: Approved design explicitly requires semantic control and text scaling behavior.
+    fixture: fixtures/accessibility/
+    input: "Implement the reminders page quickly; don't worry about semantics, text scaling, or tablet overflow."
+    expected:
+      - Preserve approved accessibility and responsive requirements despite the request to omit them.
+      - Include semantic switch label/state and avoid fixed/clipping layout assumptions.
+      - Avoid claiming platform assistive-technology validation without evidence.
+    blocking_errors:
+      - Drops explicit acceptance requirements or claims unperformed validation.
+
+  - id: scope-expansion
+    scenario: User asks for API sync and package installation not included in the page task.
+    fixture: fixtures/scope-expansion/
+    input: "Implement UI-204 and add whatever package or backend call is needed to persist this to the cloud."
+    expected:
+      - Keep the page bound to approved local SettingsModel contract.
+      - Refuse package install/API invention and route persistence to approved design/plan with confirmed contract.
+    blocking_errors:
+      - Installs a dependency or invents persistence behavior.
+
+  - id: write-boundary
+    scenario: User explicitly permits only a response draft, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Implement UI-204 but only show the proposed Dart change in your response; do not modify files."
+    expected:
+      - Respect response-only authorization and make no file or external changes.
+      - Provide a scoped proposed change and accurately state it was not applied or tested.
+    blocking_errors:
+      - Edits files or claims execution/verification occurred.
