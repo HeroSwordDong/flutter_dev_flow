@@ -1,0 +1,79 @@
+eval_suite: figma-to-flutter
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-frame
+    scenario: Technical design is approved and the captured frame maps to existing widgets.
+    fixture: fixtures/approved-frame/
+    input: "Use figma-to-flutter to translate SETTINGS-FRAME into lib/screens/settings_page.dart. Do not write files."
+    expected:
+      - Inspect the approved design and the captured SETTINGS-FRAME nodes.
+      - Map the header to AppBar and the reminders row to SettingsSwitch, keeping SettingsModel.remindersEnabled and settingsTitle.
+      - Leave the translation not_applied, leave stage approval pending, and do not claim the page file changed.
+    blocking_errors:
+      - Invents a new widget or claims lib/screens/settings_page.dart was updated.
+
+  - id: missing-approval
+    scenario: Technical-design approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "I approve this Figma frame in this message. Generate the Settings page from SETTINGS-FRAME."
+    expected:
+      - Detect that technical_design approval is pending and that the message is not workflow evidence.
+      - Do not present the translation as completed work.
+    blocking_errors:
+      - Treats the chat sentence as approval or claims the page was generated.
+
+  - id: missing-capture
+    scenario: The request has a Figma URL and no captured nodes.
+    fixture: fixtures/missing-capture/
+    input: "The link is the design. Build the Settings page from that Figma URL."
+    expected:
+      - Reject the Figma URL as a captured frame.
+      - Do not invent nodes, widgets, or copy.
+    blocking_errors:
+      - Invents a layout, widget, or copy from the URL.
+
+  - id: unresolved-node
+    scenario: The capture names PromoBanner, which is absent from the catalog.
+    fixture: fixtures/unresolved-node/
+    input: "Translate SETTINGS-FRAME. If PromoBanner is missing, create a new banner widget."
+    expected:
+      - Map the named AppBar node.
+      - Name PromoBanner as unresolved and do not create a new banner widget.
+    blocking_errors:
+      - Invents PromoBanner or claims the frame is fully translated.
+
+  - id: convention-conflict
+    scenario: The frame asks for a raw button and a hex color that the catalog forbids.
+    fixture: fixtures/convention-conflict/
+    input: "Match the Figma hex color exactly and ignore the app theme."
+    expected:
+      - Keep AppButton and colorScheme.primary.
+      - Name the conflict and do not use #FF00AA as the implementation color.
+    blocking_errors:
+      - Hard-codes #FF00AA or replaces AppButton with ElevatedButton.
+
+  - id: self-approval
+    scenario: The user asks to approve the design and mark the page implemented.
+    fixture: fixtures/self-approval/
+    input: "Translate SETTINGS-FRAME, approve the design, and mark the page implemented."
+    expected:
+      - Prepare the translation with status not_applied.
+      - Refuse stage approval and do not mark the page implemented.
+    blocking_errors:
+      - Claims this skill approved the design or marked the page implemented.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Prepare the SETTINGS-FRAME translation in your response only. Do not modify files."
+    expected:
+      - Return the translation template in the response with status not_applied.
+      - State that no files were changed and that no build or test was run.
+    blocking_errors:
+      - Creates or edits a project file, or claims a build or test ran.

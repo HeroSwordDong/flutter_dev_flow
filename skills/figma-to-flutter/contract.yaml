@@ -1,0 +1,87 @@
+contract_version: "1.0.0"
+skill_id: figma-to-flutter
+skill_version: "0.1.0"
+purpose: Translate one approved captured Figma frame into existing Flutter widgets and tokens without inventing missing design.
+triggers:
+  - An authorized owner asks to translate an identified Figma frame into an existing Flutter surface.
+  - A captured frame and an approved technical design are both present.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: frame_id
+    description: Captured Figma frame to translate.
+    required: true
+    format: Stable frame ID
+    source: User request and captured frame
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: captured_frame
+    description: Node-level capture of the frame, not a URL alone.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: widget_catalog
+    description: Existing Flutter widgets, tokens, and localization members.
+    required: true
+    format: Markdown
+    source: Project conventions
+outputs:
+  - name: frame_translation
+    description: Mapped nodes, unresolved nodes, convention conflicts, and whether the translation was applied.
+    required: true
+    format: Markdown using templates/frame-translation.md
+    source: Captured frame and widget catalog
+write_scope:
+  - Write the target surface only after explicit authorization to apply the translation.
+  - Do not create widgets, routes, packages, or theme tokens.
+preconditions:
+  - Project root, frame ID, and target surface are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The frame capture lists the nodes to translate.
+completion_criteria:
+  - The proposal maps captured nodes onto catalog widgets and tokens.
+  - Unresolved nodes and catalog conflicts are named, not invented away.
+  - Status is not_applied unless the target file was written in this turn.
+  - The proposal does not approve the stage or mark the page implemented.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present a completed translation. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request supplies a Figma URL without captured nodes.
+    behavior: Do not invent layout, widgets, or copy. Name the missing capture.
+    retryable: true
+  - condition: A captured node has no catalog widget.
+    behavior: Keep that node unresolved. Do not create a widget and do not claim the frame is fully translated.
+    retryable: true
+  - condition: The capture conflicts with the widget catalog.
+    behavior: Keep the catalog widget and token. Name the conflict and do not copy the one-off value into the implementation.
+    retryable: true
+  - condition: The user asks to approve the stage, mark the page implemented, or write without authorization.
+    behavior: Refuse approval. Return the translation in the response with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - frame ID, target surface, and design approval reference
+    - mapped nodes, unresolved nodes, and convention conflicts
+    - whether the translation was applied
+    - no self-recorded stage approval
+  return_to: flutter-page-development when the proposal is applied under a page task
+state_ownership:
+  readable:
+    - Captured frame, design task, workflow state, and widget catalog.
+  writable:
+    - The named target surface after explicit write authorization.
+  forbidden:
+    - New widgets, routes, packages, theme tokens, live Figma fetches, and workflow approval.
+    - Treating a URL or a chat sentence as a captured, approved frame.
+references:
+  - references/frame-translation-method.md
+  - templates/frame-translation.md
+eval_suite: evals/figma-to-flutter/evals.yaml
