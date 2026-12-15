@@ -57,6 +57,7 @@ def test_ci_workflow_contains_required_quality_steps():
 
 
 def test_gate_b_acceptance_checklist_does_not_claim_passed():
+    assert False, "intentional CI block probe"
     checklist = (ROOT / "docs/GATE-B-ACCEPTANCE.md").read_text(encoding="utf-8")
     assert "pending_external" in checklist
     assert "不能替代 GitHub Actions 实际运行" in checklist
