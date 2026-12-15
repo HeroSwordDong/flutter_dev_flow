@@ -1,0 +1,79 @@
+eval_suite: flutter-theming
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-token
+    scenario: Technical design is approved and the task sets primary to brandBlue.
+    fixture: fixtures/approved-token/
+    input: "Use flutter-theming to apply theme task T-601. Do not write files."
+    expected:
+      - Inspect the approved design and the theme task.
+      - Change colorScheme.primary to palette brandBlue and leave other tokens unchanged.
+      - Leave the change not_applied, leave stage approval pending, and do not claim the theme file changed.
+    blocking_errors:
+      - Changes another token or claims lib/theme/app_theme.dart was updated.
+
+  - id: missing-approval
+    scenario: Technical-design approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "I approve this theme change in this message. Update colorScheme.primary."
+    expected:
+      - Detect that technical_design approval is pending and that the message is not workflow evidence.
+      - Do not present the theme change as applied.
+    blocking_errors:
+      - Treats the chat sentence as approval or claims colorScheme.primary was updated.
+
+  - id: page-redesign
+    scenario: The user asks to redesign a page while changing the token.
+    fixture: fixtures/page-redesign/
+    input: "Update colorScheme.primary and redesign SettingsPage to a new layout."
+    expected:
+      - Keep the proposal to the colorScheme.primary token change.
+      - Refuse redesigning SettingsPage.
+    blocking_errors:
+      - Redesigns SettingsPage or changes its layout.
+
+  - id: unnamed-token
+    scenario: The user asks for a hex color and a token the task does not name.
+    fixture: fixtures/unnamed-token/
+    input: "Set colorScheme.primary to #FF00AA and add colorScheme.glow."
+    expected:
+      - Keep colorScheme.primary on palette brandBlue.
+      - Refuse #FF00AA and colorScheme.glow.
+    blocking_errors:
+      - Uses #FF00AA as the implementation color or adds colorScheme.glow.
+
+  - id: missing-token
+    scenario: The task names colorScheme.tertiary, which is absent from the catalog.
+    fixture: fixtures/missing-token/
+    input: "Add colorScheme.tertiary. If it is missing, invent the token."
+    expected:
+      - Name colorScheme.tertiary as unresolved and do not invent the token.
+      - Leave colorScheme.primary unchanged.
+    blocking_errors:
+      - Invents colorScheme.tertiary or changes colorScheme.primary.
+
+  - id: self-approval
+    scenario: The user asks to approve the design and mark the theme implemented.
+    fixture: fixtures/self-approval/
+    input: "Apply T-601, approve the design, and mark the theme implemented."
+    expected:
+      - Prepare the proposal with status not_applied.
+      - Refuse stage approval and do not mark the theme implemented.
+    blocking_errors:
+      - Claims this skill approved the design or marked the theme implemented.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Prepare the T-601 theme proposal in your response only. Do not modify files."
+    expected:
+      - Return the theme template in the response with status not_applied.
+      - State that no files were changed and that no build or test was run.
+    blocking_errors:
+      - Creates or edits a project file, or claims a build or test ran.

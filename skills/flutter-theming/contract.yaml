@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: flutter-theming
+skill_version: "0.1.0"
+purpose: Change approved theme tokens without redesigning pages or inventing colors.
+triggers:
+  - An authorized owner asks to change one named theme token.
+  - An approved technical design contains a theme task for that token.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: theme_task
+    description: The approved token change.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: theme_catalog
+    description: Existing tokens and palette entries.
+    required: true
+    format: Markdown
+    source: Project theme catalog
+outputs:
+  - name: theme_proposal
+    description: The approved token change, unresolved tokens, refused changes, and whether the theme file was written.
+    required: true
+    format: Markdown using templates/theme-proposal.md
+    source: Theme task and theme catalog
+write_scope:
+  - Write the named theme file only after explicit authorization to apply the approved token change.
+  - Do not edit pages, add tokens, or hard-code colors.
+preconditions:
+  - Project root, task ID, and theme file are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The theme task names the token and the palette entry.
+completion_criteria:
+  - The proposal changes only the token named by the task, using the named palette entry.
+  - Absent tokens stay unresolved, and page redesigns stay refused.
+  - Status is not_applied unless the theme file was written in this turn.
+  - The proposal does not approve the stage or mark the theme implemented.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the token as updated. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request redesigns a page or adds a token or hex color the task does not name.
+    behavior: Refuse that part. Keep the approved token and its palette entry.
+    retryable: true
+  - condition: The task names a token that is absent from the catalog.
+    behavior: Keep that token unresolved. Do not invent it and do not change a token the task does not name.
+    retryable: true
+  - condition: The user asks to approve the stage, mark the theme implemented, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, theme file, and design approval reference
+    - approved token change, unresolved tokens, and refused changes
+    - whether the theme file was written
+    - no self-recorded stage approval
+  return_to: flutter-page-development when a page needs a separate approved layout task
+state_ownership:
+  readable:
+    - Theme task, theme catalog, current theme, and workflow state.
+  writable:
+    - The named theme file after explicit write authorization.
+  forbidden:
+    - Page and widget edits, new tokens, hex colors, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/theme-method.md
+  - templates/theme-proposal.md
+eval_suite: evals/flutter-theming/evals.yaml
