@@ -40,7 +40,7 @@
 | `task-planning` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/task-planning/eval-results-0.1.0.md` |
 | `implementation` Codex CLI Skill Evals | PASS | 7/7 用例通过；运行证据见 `evals/implementation/eval-results-0.1.0.md` |
 
-Cursor / Claude Code 的实际发现与执行、GitHub Actions 远程运行仍待外部验收。当前六项基础 Skill 本地里程碑已完成，用户指定公开仓库 `HeroSwordDong/flutter_dev_flow`；公开推送由用户于 2026-12-15 明确授权，远程 CI 结果待推送后核验。
+Cursor / Claude Code 的实际发现与执行、GitHub Actions 远程运行仍待外部验收。当前六项基础 Skill 本地里程碑已完成，用户指定公开仓库 `HeroSwordDong/flutter_dev_flow`；公开推送由用户于 2026-12-15 明确授权。首次远程运行因 `setup-python` 未配置 `requirements-dev.txt` 缓存路径而失败，已修正配置并升级 Node 24 兼容 Action；修复提交后的远程 CI 结果待核验。
 
 此记录不覆盖 GitHub Actions 远程运行或 Cursor / Claude Code 真实运行时发现与执行，也不代表 Gate B 总体验收通过。
 

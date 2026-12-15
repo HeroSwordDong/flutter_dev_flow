@@ -46,8 +46,8 @@ def test_canonical_skill_contracts_and_eval_manifests_validate():
 def test_ci_workflow_contains_required_quality_steps():
     workflow = (ROOT / ".github/workflows/faes-ci.yml").read_text(encoding="utf-8")
     for required in (
-        "actions/checkout@v4",
-        "actions/setup-python@v5",
+        "actions/checkout@v7",
+        "actions/setup-python@v7",
         "python scripts/validate_workflow.py",
         "python scripts/validate_adapters.py",
         "python -m pytest -q",

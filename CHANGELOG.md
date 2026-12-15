@@ -46,3 +46,8 @@
 
 - Added the `implementation` Skill package with contract, implementation guidance, handoff templates, and seven Codex CLI Eval scenarios.
 - Added explicit task-scope, verification truthfulness, workflow-state ownership, and side-effect boundaries.
+
+## Unreleased — CI compatibility
+
+- Point pip cache hashing at `requirements-dev.txt`, which is the project dependency file.
+- Update checkout and setup-python workflow actions to their current Node 24-compatible major releases.
