@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: flutter-localization
+skill_version: "0.1.0"
+purpose: Add approved copy to existing localization resources without inventing members or hard-coding strings.
+triggers:
+  - An authorized owner asks to add one named piece of approved copy.
+  - An approved technical design contains a localization task for that member.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: localization_task
+    description: The approved member and its exact text.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: localization_catalog
+    description: Existing resources and members.
+    required: true
+    format: Markdown
+    source: Project localization catalog
+outputs:
+  - name: localization_proposal
+    description: The approved member, unresolved resources, refused changes, and whether the resource file was written.
+    required: true
+    format: Markdown using templates/localization-proposal.md
+    source: Localization task and catalog
+write_scope:
+  - Write the named existing resource only after explicit authorization to apply the approved member.
+  - Do not create locales, invent members, or hard-code copy in widgets.
+preconditions:
+  - Project root, task ID, and resource file are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The localization task names the member and its exact text.
+completion_criteria:
+  - The proposal adds only the member and text named by the task.
+  - A missing resource stays unresolved, and hard-coded widget copy stays refused.
+  - Status is not_applied unless the resource file was written in this turn.
+  - The proposal does not approve the stage or mark localization implemented.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the member as added. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request adds a member the task does not name, or hard-codes the string in a widget.
+    behavior: Refuse that part. Keep only the approved member in the named resource.
+    retryable: true
+  - condition: The task names a resource file that is absent.
+    behavior: Keep the named member, mark the file unresolved, and do not create the locale or copy the text into another resource.
+    retryable: true
+  - condition: The user asks to approve the stage, mark localization implemented, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, resource file, and design approval reference
+    - approved member and text, unresolved resources, and refused changes
+    - whether the resource file was written
+    - no self-recorded stage approval
+  return_to: flutter-page-development when a page needs to reference the member
+state_ownership:
+  readable:
+    - Localization task, localization catalog, existing resources, and workflow state.
+  writable:
+    - The named existing resource file after explicit write authorization.
+  forbidden:
+    - New locales, invented members, hard-coded widget copy, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/localization-method.md
+  - templates/localization-proposal.md
+eval_suite: evals/flutter-localization/evals.yaml

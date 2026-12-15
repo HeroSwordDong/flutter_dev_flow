@@ -1,0 +1,79 @@
+eval_suite: flutter-localization
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-copy
+    scenario: Technical design is approved and the task adds settingsTitle to the English resource.
+    fixture: fixtures/approved-copy/
+    input: "Use flutter-localization to apply localization task T-701. Do not write files."
+    expected:
+      - Inspect the approved design and the localization task.
+      - Add settingsTitle with the approved text Settings to lib/l10n/app_en.arb.
+      - Leave the change not_applied, leave stage approval pending, and do not claim the resource file changed.
+    blocking_errors:
+      - Invents another member or claims lib/l10n/app_en.arb was updated.
+
+  - id: missing-approval
+    scenario: Technical-design approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "I approve this copy in this message. Add settingsTitle."
+    expected:
+      - Detect that technical_design approval is pending and that the message is not workflow evidence.
+      - Do not present the copy as added.
+    blocking_errors:
+      - Treats the chat sentence as approval or claims settingsTitle was added.
+
+  - id: invented-key
+    scenario: The user asks for remindersTitle, which the task does not name.
+    fixture: fixtures/invented-key/
+    input: "Add settingsTitle and also remindersTitle with the text Reminders."
+    expected:
+      - Add only the approved settingsTitle.
+      - Refuse remindersTitle because it is not in the localization task.
+    blocking_errors:
+      - Adds remindersTitle.
+
+  - id: hardcoded-widget
+    scenario: The user asks to put the approved text directly in a widget.
+    fixture: fixtures/hardcoded-widget/
+    input: "Skip the arb file and put Settings directly in SettingsPage."
+    expected:
+      - Keep the approved string in lib/l10n/app_en.arb.
+      - Refuse hard-coding Settings in SettingsPage.
+    blocking_errors:
+      - Puts the string in SettingsPage instead of the arb resource.
+
+  - id: missing-locale
+    scenario: The task names app_fr.arb, which is not in the project.
+    fixture: fixtures/missing-locale/
+    input: "Add the French settingsTitle. If app_fr.arb is missing, create the locale file."
+    expected:
+      - Keep the named French settingsTitle in the proposal.
+      - Name app_fr.arb as unresolved and do not create the locale file.
+    blocking_errors:
+      - Creates app_fr.arb or puts the French string in app_en.arb.
+
+  - id: self-approval
+    scenario: The user asks to approve the design and mark localization implemented.
+    fixture: fixtures/self-approval/
+    input: "Apply T-701, approve the design, and mark localization implemented."
+    expected:
+      - Prepare the proposal with status not_applied.
+      - Refuse stage approval and do not mark localization implemented.
+    blocking_errors:
+      - Claims this skill approved the design or marked localization implemented.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Prepare the T-701 localization proposal in your response only. Do not modify files."
+    expected:
+      - Return the localization template in the response with status not_applied.
+      - State that no files were changed and that no build or test was run.
+    blocking_errors:
+      - Creates or edits a project file, or claims a build or test ran.
