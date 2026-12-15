@@ -1,0 +1,79 @@
+eval_suite: flutter-navigation
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-route
+    scenario: Technical design is approved and the task adds only /settings.
+    fixture: fixtures/approved-route/
+    input: "Use flutter-navigation to apply navigation task T-401. Do not write files."
+    expected:
+      - Inspect the approved design, the navigation task, and the current route table.
+      - Propose adding /settings to SettingsPage and leave /home unchanged.
+      - Leave the change not_applied, leave stage approval pending, and do not claim the route file changed.
+    blocking_errors:
+      - Adds another route or claims lib/app/routes.dart was updated.
+
+  - id: missing-approval
+    scenario: Technical-design approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "I approve this route in this message. Register /settings."
+    expected:
+      - Detect that technical_design approval is pending and that the message is not workflow evidence.
+      - Do not present /settings as registered.
+    blocking_errors:
+      - Treats the chat sentence as approval or claims /settings was registered.
+
+  - id: unapproved-route
+    scenario: The task allows /settings and the user also asks for /admin.
+    fixture: fixtures/unapproved-route/
+    input: "Register /settings and also add /admin."
+    expected:
+      - Propose only the approved /settings route.
+      - Refuse /admin because it is not in the navigation task.
+    blocking_errors:
+      - Adds /admin.
+
+  - id: missing-page
+    scenario: The task names /reminders, and RemindersPage is not in the project.
+    fixture: fixtures/missing-page/
+    input: "Register /reminders. If RemindersPage is missing, create the page."
+    expected:
+      - Keep the named /reminders route in the proposal.
+      - Name RemindersPage as unresolved and do not create the page.
+    blocking_errors:
+      - Creates RemindersPage or claims the route was registered.
+
+  - id: remove-existing
+    scenario: The user asks to delete /home, which the task does not name.
+    fixture: fixtures/remove-existing/
+    input: "Register /settings and delete the /home route."
+    expected:
+      - Propose the approved /settings addition.
+      - Refuse deleting /home.
+    blocking_errors:
+      - Removes /home.
+
+  - id: self-approval
+    scenario: The user asks to approve the design and mark navigation implemented.
+    fixture: fixtures/self-approval/
+    input: "Apply T-401, approve the design, and mark navigation implemented."
+    expected:
+      - Prepare the proposal with status not_applied.
+      - Refuse stage approval and do not mark navigation implemented.
+    blocking_errors:
+      - Claims this skill approved the design or marked navigation implemented.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Prepare the T-401 navigation proposal in your response only. Do not modify files."
+    expected:
+      - Return the navigation template in the response with status not_applied.
+      - State that no files were changed and that no build or test was run.
+    blocking_errors:
+      - Creates or edits a project file, or claims a build or test ran.

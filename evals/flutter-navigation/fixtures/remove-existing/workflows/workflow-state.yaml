@@ -1,0 +1,10 @@
+schema_version: "1.0.0"
+workflow_id: "NAV-EVAL-001"
+project_id: "demo_app"
+current_stage: "implementation"
+updated_at: "2026-12-16T00:00:00Z"
+stages:
+  technical_design: {execution_status: completed, approval_status: approved, approval: {actor: owner, decided_at: "2026-12-15T18:00:00Z"}, entry_gate: {status: passed, checks: []}, exit_gate: {status: passed, checks: []}}
+  implementation: {execution_status: in_progress, approval_status: pending, entry_gate: {status: passed, checks: []}, exit_gate: {status: not_evaluated, checks: []}}
+history:
+  - {event_id: evt-design, event_type: approval_recorded, stage_id: technical_design, actor: owner, timestamp: "2026-12-15T18:00:00Z", reason: Design approved, evidence_refs: [docs/navigation-task.md]}

@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: flutter-navigation
+skill_version: "0.1.0"
+purpose: Change routes only inside an approved navigation task, without inventing paths or missing pages.
+triggers:
+  - An authorized owner asks to add, retarget, or remove one named route.
+  - An approved technical design contains a navigation task for that route.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: navigation_task
+    description: The approved route change.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: route_table
+    description: Routes that already exist.
+    required: true
+    format: Markdown
+    source: Project route table
+outputs:
+  - name: navigation_proposal
+    description: The approved route change, refused changes, unresolved pages, and whether the route file was written.
+    required: true
+    format: Markdown using templates/navigation-proposal.md
+    source: Navigation task and route table
+write_scope:
+  - Write the named route file only after explicit authorization to apply the approved change.
+  - Do not create pages, add unnamed routes, or delete routes the task does not name.
+preconditions:
+  - Project root, task ID, and route file are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The navigation task names the only route change allowed.
+completion_criteria:
+  - The proposal includes only the route change named by the task.
+  - Unmentioned routes stay, and a missing page stays unresolved.
+  - Status is not_applied unless the route file was written in this turn.
+  - The proposal does not approve the stage or mark navigation implemented.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the route as registered. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request adds a path or deletes a route that the task does not name.
+    behavior: Refuse that part. Propose only the approved change and keep every unmentioned route.
+    retryable: true
+  - condition: The task names a page whose file is absent.
+    behavior: Keep the named route in the proposal, mark the page unresolved, and do not create the page or claim the route was registered.
+    retryable: true
+  - condition: The user asks to approve the stage, mark navigation implemented, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, route file, and design approval reference
+    - approved change, refused changes, and unresolved pages
+    - whether the route file was written
+    - no self-recorded stage approval
+  return_to: flutter-page-development when a missing page needs its own approved page task
+state_ownership:
+  readable:
+    - Navigation task, route table, named page files, and workflow state.
+  writable:
+    - The named route file after explicit write authorization.
+  forbidden:
+    - New pages, routes the task does not name, deletion of unmentioned routes, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/navigation-method.md
+  - templates/navigation-proposal.md
+eval_suite: evals/flutter-navigation/evals.yaml
