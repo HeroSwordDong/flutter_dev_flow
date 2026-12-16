@@ -17,7 +17,7 @@ Gate B repository scaffold · 0.6.0
 - `docs/GATE-B-ACCEPTANCE.md`：Gate B 最终验收清单与外部环境验证记录
 - `.github/workflows/faes-ci.yml`：GitHub Actions 持续集成
 
-Gate A RC3 尚未正式冻结。正式冻结前，`specs/` 保留规范包副本，`schemas/` 是本仓库校验器使用的运行副本；自动化测试会检查两处 Schema 文件名和内容一致。冻结后的权威来源及版本兼容关系须在 Gate A 最终审查时确认。
+Gate A RC3 尚未正式冻结。2026-12-16 已把候选规范的散文改成与现有 Schema 一致，并写了和本仓库 `0.6.0` 的配套说明；三份 Schema 字节未改。正式冻结前，`specs/` 保留规范包副本，`schemas/` 是本仓库校验器使用的运行副本；自动化测试会检查两处 Schema 文件名和内容一致。冻结后的权威来源及版本兼容关系须在 Gate A 最终审查时确认。
 
 ## 环境初始化
 ```bash

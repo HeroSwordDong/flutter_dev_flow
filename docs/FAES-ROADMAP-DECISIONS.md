@@ -12,6 +12,8 @@ The project owner selected `HeroSwordDong/flutter_dev_flow` and explicitly autho
 
 Decision: defer formal freeze. The `schemas/` and `specs/` schema files match, but repository documentation still identifies RC3 as a candidate and does not establish a complete authoritative specification package or a compatibility map across repository, schema, workflow, and adapter versions. Keep RC3 labeled as a candidate until those source-of-truth and compatibility questions are resolved and recorded. This decision was delegated to Codex by the project owner.
 
+On 2026-12-16 the RC3 candidate prose was aligned to the unchanged schemas, and a compatibility note was added for Gate A `1.0.0-rc3` with Gate B `0.6.0`. Freeze remains deferred. The review is `FAES-Gate-A-最终审查/08-FAES-Gate-A-RC3一致性复审.md`.
+
 ### development-flow acceptance
 
 The project owner accepted `development-flow` 0.1.0 in Codex on 2026-12-15. A separate independent review remains pending; see `skills/development-flow/ACCEPTANCE.md` and `docs/DEVELOPMENT-FLOW-REVIEW-0.1.0.md`.
