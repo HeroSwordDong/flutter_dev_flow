@@ -1,0 +1,80 @@
+contract_version: "1.0.0"
+skill_id: dependency-change
+skill_version: "0.1.0"
+purpose: Add or upgrade one approved package only with a separate write authorization, without inventing packages or running pub get.
+triggers:
+  - An authorized owner asks to apply one named dependency change.
+  - An approved technical design contains a dependency task for that package.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: dependency_task
+    description: The approved package and constraint.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: dependency_catalog
+    description: Existing manifest and approved packages.
+    required: true
+    format: Markdown
+    source: Project dependency catalog
+outputs:
+  - name: dependency_proposal
+    description: The approved package and constraint, unresolved versions, refused changes, and whether pubspec.yaml was written.
+    required: true
+    format: Markdown using templates/dependency-proposal.md
+    source: Dependency task and catalog
+write_scope:
+  - Write pubspec.yaml only after explicit authorization to apply the approved task.
+  - Do not invent packages, invent versions, import a package from a page, or run flutter pub get.
+preconditions:
+  - Project root, task ID, and pubspec.yaml are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The dependency task names the package and constraint.
+  - Design approval is not write authorization.
+completion_criteria:
+  - The proposal changes only the package and constraint named by the task.
+  - A missing version record stays unresolved, and a page import stays refused.
+  - Status is not_applied unless pubspec.yaml was written in this turn.
+  - The proposal does not approve the stage, claim flutter pub get ran, or claim the package is installed.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the change as applied. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request adds a package or constraint the task does not name, or imports the package from a page.
+    behavior: Refuse that part. Keep the approved package and constraint in pubspec.yaml.
+    retryable: true
+  - condition: The task names a package whose version record is absent.
+    behavior: Keep the package name, mark the version unresolved, and do not invent a constraint or add the package.
+    retryable: true
+  - condition: The user asks to approve the stage, mark the dependency installed, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, pubspec.yaml, and design approval reference
+    - approved package and constraint, unresolved versions, and refused changes
+    - whether pubspec.yaml was written
+    - no self-recorded stage approval or install claim
+  return_to: technical-design when the missing version record needs its own approved dependency task
+state_ownership:
+  readable:
+    - Dependency task, dependency catalog, pubspec.yaml, and workflow state.
+  writable:
+    - pubspec.yaml after explicit write authorization.
+  forbidden:
+    - Invented packages, invented versions, page imports, flutter pub get, install claims, and workflow approval.
+    - Treating a chat sentence or design approval as write authorization.
+references:
+  - references/dependency-method.md
+  - templates/dependency-proposal.md
+eval_suite: evals/dependency-change/evals.yaml
