@@ -46,9 +46,26 @@
 
 | GitHub Actions 远程矩阵 | PASS | 提交 `ae60810` 的 [FAES CI run #2](https://github.com/HeroSwordDong/flutter_dev_flow/actions/runs/49520765064)；Python 3.10、3.11、3.12 三个任务全部成功。首次运行暴露 pip 缓存路径配置问题，已修复。|
 
-Cursor / Claude Code 的原生发现与执行仍待外部验收。当前六项基础 Skill 本地里程碑及首次远程 CI 已完成。用户指定公开仓库 `HeroSwordDong/flutter_dev_flow`，并于 2026-12-15 明确授权公开推送。
+Cursor / Claude Code 的原生发现与执行仍待外部验收。当时的六项基础 Skill 本地里程碑及首次远程 CI 已完成。用户指定公开仓库 `HeroSwordDong/flutter_dev_flow`，并于 2026-12-15 明确授权公开推送。
 
-此记录不覆盖 GitHub Actions 远程运行或 Cursor / Claude Code 真实运行时发现与执行，也不代表 Gate B 总体验收通过。
+## 2026-12-16 全量本地复核
+
+23 个 canonical Skill 都已有本地包。下表是当天重新执行的命令，不把 `docs/GATE-B-ACCEPTANCE.md` 的总验收改为 `passed`。
+
+| 项目 | 结果 | 说明 |
+|---|---|---|
+| `.venv/bin/pytest -q` | PASS | 44 项测试通过 |
+| `.venv/bin/python -m pytest -q` | PASS | 44 项测试通过 |
+| `.venv/bin/python scripts/validate_workflow.py` | PASS | 示例状态的 Schema 与工作流语义有效 |
+| `.venv/bin/python scripts/validate_adapters.py` | PASS | Cursor / Codex / Claude Code Adapter 契约有效 |
+| Full-package Skill sync dry-run | PASS | 23 个 Skill、126 个包文件，预览 378 个适配器目标。dry-run 前后临时项目文件哈希一致。 |
+| Unmanaged 同名文件 | PASS | `.cursor/skills/development-flow/SKILL.md` 无 `faes_managed: true` 时发布退出 1。该文件哈希不变，且没有写出其他 Skill。 |
+| Full-package apply | PASS | 临时项目写出 378 个文件，三个适配器各 126 个，与源包哈希一致。备份目录含一份 `manifest.json`。 |
+| Rollback | PASS | 回滚后三个适配器目录中的文件为 0。 |
+| 异常回滚关闭 | PASS | 缺失 manifest、非法 manifest、缺失备份文件均退出 2。预先放入的目标文件哈希不变。 |
+| 最新 Push CI | PASS | 提交 `0b35aa6` 的 [FAES CI run 49693536619](https://github.com/HeroSwordDong/flutter_dev_flow/actions/runs/49693536619)。本环境没有 `gh`，Pull Request 检查仍未创建。 |
+
+Codex CLI 0.166.0 的用量限制到 2027-01-12 02:00，原生发现未复测。Cursor 与 Claude Code 的原生发现与执行仍待外部验收。
 
 ## 0.5.0 历史记录
 
@@ -84,4 +101,4 @@ python scripts/sync_skills.py --target all --project-root . --report /tmp/faes-s
 
 ## 结论
 
-本记录仅证明上述本地命令和测试覆盖范围内通过。Gate B 总体验收仍为 `pending_external`，直到 GitHub Actions 远程运行和三个工具的真实运行时证据补齐。
+本记录证明上述本地命令和测试覆盖范围内通过，也记录了已经发生的 Push CI。Gate B 总体验收仍为 `pending_external`。Cursor、Codex、Claude Code 的原生发现与执行、Pull Request 检查，以及 Gate A RC3 冻结，仍待外部完成。
