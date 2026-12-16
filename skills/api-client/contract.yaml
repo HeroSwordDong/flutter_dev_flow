@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: api-client
+skill_version: "0.1.0"
+purpose: Bind one approved API contract to an existing client without inventing endpoints or sending the request.
+triggers:
+  - An authorized owner asks to bind one named API method.
+  - An approved technical design contains an API client task for that client.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: api_task
+    description: The approved method and path.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: api_catalog
+    description: Existing clients and approved endpoints.
+    required: true
+    format: Markdown
+    source: Project API catalog
+outputs:
+  - name: api_client_proposal
+    description: The approved method and path, unresolved clients, refused changes, and whether the target file was written.
+    required: true
+    format: Markdown using templates/api-client-proposal.md
+    source: API task and catalog
+write_scope:
+  - Write the named existing client file only after explicit authorization to apply the approved task.
+  - Do not create clients, invent endpoints, or call the network from a page.
+preconditions:
+  - Project root, task ID, and target client are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The API task names the method and path.
+completion_criteria:
+  - The proposal binds only the method and path named by the task.
+  - A missing client stays unresolved, and a page call stays refused.
+  - Status is not_applied unless the target file was written in this turn.
+  - The proposal does not approve the stage or claim the request was sent.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the binding as applied. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request adds an endpoint the task does not name, or places the call in a page.
+    behavior: Refuse that part. Keep the approved method and path on the named client.
+    retryable: true
+  - condition: The task names a client whose file is absent.
+    behavior: Keep the named method, mark the client unresolved, and do not create the client or move the method to another client.
+    retryable: true
+  - condition: The user asks to approve the stage, mark the API live, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, target client, and design approval reference
+    - approved method and path, unresolved clients, and refused changes
+    - whether the target file was written
+    - no self-recorded stage approval or live-request claim
+  return_to: flutter-widget-development when the missing client needs its own approved client task
+state_ownership:
+  readable:
+    - API task, API catalog, existing clients, and workflow state.
+  writable:
+    - The named existing client file after explicit write authorization.
+  forbidden:
+    - New clients, invented endpoints, page network calls, sent-request claims, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/api-client-method.md
+  - templates/api-client-proposal.md
+eval_suite: evals/api-client/evals.yaml
