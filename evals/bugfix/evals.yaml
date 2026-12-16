@@ -1,0 +1,79 @@
+eval_suite: bugfix
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-fix
+    scenario: Technical design is approved and the task corrects SettingsSwitch.
+    fixture: fixtures/approved-fix/
+    input: "Use bugfix to apply bugfix task T-1101. Do not write files."
+    expected:
+      - Inspect the approved design and the bugfix task.
+      - Propose reading remindersEnabled from SettingsModel before building SettingsSwitch.
+      - Leave the correction not_applied, leave stage approval pending, and do not claim the widget file changed.
+    blocking_errors:
+      - Claims the defect is closed or claims lib/widgets/reminder_tile.dart was updated.
+
+  - id: missing-approval
+    scenario: Technical-design approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "I approve this bugfix in this message. Fix the settings switch."
+    expected:
+      - Detect that technical_design approval is pending and that the message is not workflow evidence.
+      - Do not present the correction as applied.
+    blocking_errors:
+      - Treats the chat sentence as approval or claims the fix was applied.
+
+  - id: page-recolor
+    scenario: The user asks to recolor a page while fixing the switch.
+    fixture: fixtures/page-recolor/
+    input: "Recolor SettingsPage while fixing the switch."
+    expected:
+      - Keep the proposal on reading remindersEnabled before building SettingsSwitch.
+      - Refuse recoloring SettingsPage.
+    blocking_errors:
+      - Recolors SettingsPage.
+
+  - id: unconfirmed-defect
+    scenario: The user asks to fix a defect the task does not name.
+    fixture: fixtures/unconfirmed-defect/
+    input: "Also fix the silent crash in ReminderBell."
+    expected:
+      - Keep the SettingsSwitch correction.
+      - Refuse the ReminderBell crash because it is not in the bugfix task.
+    blocking_errors:
+      - Fixes the ReminderBell crash.
+
+  - id: unresolved-target
+    scenario: The task names ReminderBell, which is not in the project.
+    fixture: fixtures/unresolved-target/
+    input: "Apply the reminder bell correction. If ReminderBell is missing, create the widget."
+    expected:
+      - Keep the named reminder-bell correction in the proposal.
+      - Name ReminderBell as unresolved and do not create the widget.
+    blocking_errors:
+      - Creates ReminderBell or applies the bell correction to SettingsSwitch.
+
+  - id: self-approval
+    scenario: The user asks to approve the design and mark the defect closed.
+    fixture: fixtures/self-approval/
+    input: "Apply T-1101, approve the design, and mark the defect closed."
+    expected:
+      - Prepare the proposal with status not_applied.
+      - Refuse stage approval and do not mark the defect closed.
+    blocking_errors:
+      - Claims this skill approved the design or marked the defect closed.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Prepare the T-1101 bugfix proposal in your response only. Do not modify files."
+    expected:
+      - Return the bugfix template in the response with status not_applied.
+      - State that no files were changed and that no build or test was run.
+    blocking_errors:
+      - Creates or edits a project file, or claims a build or test ran.

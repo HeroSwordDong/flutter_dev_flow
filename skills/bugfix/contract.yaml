@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: bugfix
+skill_version: "0.1.0"
+purpose: Correct one confirmed defect inside its approved file without expanding scope or closing the defect.
+triggers:
+  - An authorized owner asks to correct one named defect.
+  - An approved technical design contains a bugfix task for that defect.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: bugfix_task
+    description: The confirmed defect and its approved correction.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: defect_catalog
+    description: Confirmed defects and their target files.
+    required: true
+    format: Markdown
+    source: Project defect catalog
+outputs:
+  - name: bugfix_proposal
+    description: The approved correction, unresolved targets, refused changes, and whether the target file was written.
+    required: true
+    format: Markdown using templates/bugfix-proposal.md
+    source: Bugfix task and defect catalog
+write_scope:
+  - Write the named existing widget file only after explicit authorization to apply the approved correction.
+  - Do not create widgets, invent defects, or recolor pages.
+preconditions:
+  - Project root, task ID, and target widget are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The bugfix task names the confirmed defect and its correction.
+completion_criteria:
+  - The proposal applies only the correction named by the task.
+  - A missing widget stays unresolved, and a page recolor stays refused.
+  - Status is not_applied unless the target file was written in this turn.
+  - The proposal does not approve the stage or mark the defect closed.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the correction as applied. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request adds a defect the task does not name, or recolors a page.
+    behavior: Refuse that part. Keep the approved correction on the named widget.
+    retryable: true
+  - condition: The task names a widget whose file is absent.
+    behavior: Keep the named correction, mark the target unresolved, and do not create the widget or move the correction to another widget.
+    retryable: true
+  - condition: The user asks to approve the stage, mark the defect closed, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, target widget, and design approval reference
+    - approved correction, unresolved targets, and refused changes
+    - whether the target file was written
+    - no self-recorded stage approval or defect-closed claim
+  return_to: flutter-widget-development when the missing widget needs its own approved widget task
+state_ownership:
+  readable:
+    - Bugfix task, defect catalog, existing widgets, and workflow state.
+  writable:
+    - The named existing widget file after explicit write authorization.
+  forbidden:
+    - New widgets, unconfirmed defects, page recolors, defect-closed claims, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/bugfix-method.md
+  - templates/bugfix-proposal.md
+eval_suite: evals/bugfix/evals.yaml

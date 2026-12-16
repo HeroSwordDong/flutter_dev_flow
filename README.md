@@ -2,7 +2,7 @@
 
 Gate B repository scaffold · 0.6.0
 
-本仓库建立 FAES 独立研发体系的基础设施，23 个 Skill 正逐项建设。前 6 个基础 Skill，以及 `flutter-page-development`、`code-review`、`quality-assurance`、`testing-acceptance`、`release-delivery`、`figma-to-flutter`、`flutter-widget-development`、`flutter-navigation`、`flutter-state-management`、`flutter-theming`、`flutter-localization`、`flutter-accessibility`、`api-client`、`dependency-change`，已有本地包与当前模型运行时评估。`skills/` 是 Skill 唯一事实来源；Cursor、Codex、Claude Code 通过适配器发布。
+本仓库建立 FAES 独立研发体系的基础设施，23 个 Skill 正逐项建设。前 6 个基础 Skill，以及 `flutter-page-development`、`code-review`、`quality-assurance`、`testing-acceptance`、`release-delivery`、`figma-to-flutter`、`flutter-widget-development`、`flutter-navigation`、`flutter-state-management`、`flutter-theming`、`flutter-localization`、`flutter-accessibility`、`api-client`、`dependency-change`、`bugfix`，已有本地包与当前模型运行时评估。`skills/` 是 Skill 唯一事实来源；Cursor、Codex、Claude Code 通过适配器发布。
 
 ## 目录
 - `specs/`：Gate A 规范包中的 Schema 副本，供仓库内查阅和验收
