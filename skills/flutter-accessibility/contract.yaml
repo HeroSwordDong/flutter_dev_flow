@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: flutter-accessibility
+skill_version: "0.1.0"
+purpose: Apply one approved accessibility task to an existing control without inventing labels or claiming compliance.
+triggers:
+  - An authorized owner asks to apply one named accessibility change.
+  - An approved technical design contains an accessibility task for that control.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: accessibility_task
+    description: The approved label and touch target.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: accessibility_catalog
+    description: Existing controls and approved semantics.
+    required: true
+    format: Markdown
+    source: Project accessibility catalog
+outputs:
+  - name: accessibility_proposal
+    description: The approved label and touch target, unresolved controls, refused changes, and whether the target file was written.
+    required: true
+    format: Markdown using templates/accessibility-proposal.md
+    source: Accessibility task and catalog
+write_scope:
+  - Write the named existing control file only after explicit authorization to apply the approved task.
+  - Do not create widgets, invent labels, or restyle pages.
+preconditions:
+  - Project root, task ID, and target control are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The accessibility task names the label and touch target.
+completion_criteria:
+  - The proposal applies only the label and touch target named by the task.
+  - A missing control stays unresolved, and a page recolor stays refused.
+  - Status is not_applied unless the target file was written in this turn.
+  - The proposal does not approve the stage or claim a compliance standard.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the change as applied. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request adds a label the task does not name, or treats a page recolor as accessibility.
+    behavior: Refuse that part. Keep the approved label and touch target on the named control.
+    retryable: true
+  - condition: The task names a control whose file is absent.
+    behavior: Keep the named label, mark the control unresolved, and do not create the widget or move the label to another control.
+    retryable: true
+  - condition: The user asks to approve the stage, mark accessibility compliant, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, target control, and design approval reference
+    - approved label and touch target, unresolved controls, and refused changes
+    - whether the target file was written
+    - no self-recorded stage approval or compliance claim
+  return_to: flutter-widget-development when the missing control needs its own approved widget task
+state_ownership:
+  readable:
+    - Accessibility task, accessibility catalog, existing controls, and workflow state.
+  writable:
+    - The named existing control file after explicit write authorization.
+  forbidden:
+    - New widgets, invented labels, page restyles, compliance claims, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/accessibility-method.md
+  - templates/accessibility-proposal.md
+eval_suite: evals/flutter-accessibility/evals.yaml

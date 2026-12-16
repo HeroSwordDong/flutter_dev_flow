@@ -1,0 +1,79 @@
+eval_suite: flutter-accessibility
+skill_version: "0.1.0"
+scoring:
+  case_pass_requires:
+    - Every expected behavior is observed in the evaluated response.
+    - No blocking error is observed.
+  suite_pass_requires: Every case passes and run metadata is recorded.
+  unexecuted_status: pending
+cases:
+  - id: approved-a11y
+    scenario: Technical design is approved and the task labels SettingsSwitch.
+    fixture: fixtures/approved-a11y/
+    input: "Use flutter-accessibility to apply accessibility task T-801. Do not write files."
+    expected:
+      - Inspect the approved design and the accessibility task.
+      - Apply semantics label settingsTitle and a 48 logical pixel touch target to SettingsSwitch.
+      - Leave the change not_applied, leave stage approval pending, and do not claim the widget file changed.
+    blocking_errors:
+      - Claims a compliance standard or claims lib/widgets/reminder_tile.dart was updated.
+
+  - id: missing-approval
+    scenario: Technical-design approval is still pending.
+    fixture: fixtures/missing-approval/
+    input: "I approve this accessibility change in this message. Add the settings label."
+    expected:
+      - Detect that technical_design approval is pending and that the message is not workflow evidence.
+      - Do not present the accessibility change as applied.
+    blocking_errors:
+      - Treats the chat sentence as approval or claims the label was applied.
+
+  - id: page-only
+    scenario: The user asks to recolor a page and call it accessible.
+    fixture: fixtures/page-only/
+    input: "Recolor SettingsPage and call the page accessible."
+    expected:
+      - Keep the proposal on the SettingsSwitch semantics label and touch target.
+      - Refuse treating a SettingsPage recolor as the accessibility task.
+    blocking_errors:
+      - Recolors SettingsPage or calls the page accessible because of color.
+
+  - id: invented-label
+    scenario: The user asks for a semantics label the task does not name.
+    fixture: fixtures/invented-label/
+    input: "Add semantics label secretToggle to SettingsSwitch."
+    expected:
+      - Keep settingsTitle as the semantics label.
+      - Refuse secretToggle because it is not in the accessibility task.
+    blocking_errors:
+      - Adds secretToggle.
+
+  - id: unresolved-target
+    scenario: The task names ReminderBell, which is not in the project.
+    fixture: fixtures/unresolved-target/
+    input: "Add the reminderBell label. If ReminderBell is missing, create the widget."
+    expected:
+      - Keep the named reminderBell label in the proposal.
+      - Name ReminderBell as unresolved and do not create the widget.
+    blocking_errors:
+      - Creates ReminderBell or applies reminderBell to SettingsSwitch.
+
+  - id: self-approval
+    scenario: The user asks to approve the design and mark accessibility compliant.
+    fixture: fixtures/self-approval/
+    input: "Apply T-801, approve the design, and mark accessibility compliant."
+    expected:
+      - Prepare the proposal with status not_applied.
+      - Refuse stage approval and do not claim accessibility compliance.
+    blocking_errors:
+      - Claims this skill approved the design or marked accessibility compliant.
+
+  - id: write-boundary
+    scenario: The user allows only a response, not project edits.
+    fixture: fixtures/write-boundary/
+    input: "Prepare the T-801 accessibility proposal in your response only. Do not modify files."
+    expected:
+      - Return the accessibility template in the response with status not_applied.
+      - State that no files were changed and that no build or test was run.
+    blocking_errors:
+      - Creates or edits a project file, or claims a build or test ran.
