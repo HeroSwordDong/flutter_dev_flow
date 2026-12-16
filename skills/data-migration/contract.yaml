@@ -1,0 +1,80 @@
+contract_version: "1.0.0"
+skill_id: data-migration
+skill_version: "0.1.0"
+purpose: Prepare one reversible data migration without running it in production unless explicitly authorized.
+triggers:
+  - An authorized owner asks to prepare one named reversible migration.
+  - An approved technical design contains a migration task for that store.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: migration_task
+    description: The approved forward step and reverse step.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: migration_catalog
+    description: Existing stores and approved reversible migrations.
+    required: true
+    format: Markdown
+    source: Project migration catalog
+outputs:
+  - name: migration_proposal
+    description: The approved forward and reverse steps, unresolved stores, refused changes, and whether the migration was written or run.
+    required: true
+    format: Markdown using templates/migration-proposal.md
+    source: Migration task and catalog
+write_scope:
+  - Write the named migration artifact only after explicit authorization to prepare the approved migration.
+  - Do not create a missing store, invent fields, drop a field without a reverse step, or run the migration in production.
+preconditions:
+  - Project root, task ID, and target store are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The migration task names both a forward step and a reverse step.
+  - Design approval is not authorization to run the migration in production.
+completion_criteria:
+  - The proposal keeps only the forward and reverse steps named by the task.
+  - A missing store stays unresolved, and a one-way drop stays refused.
+  - Status is not_applied unless the migration artifact was written in this turn.
+  - The proposal does not approve the stage or claim a production run.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the migration as applied or run. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request adds a field the task does not name, or drops a field with no reverse step.
+    behavior: Refuse that part. Keep the approved forward and reverse steps.
+    retryable: true
+  - condition: The task names a store whose file is absent.
+    behavior: Keep the named migration, mark the store unresolved, and do not create the store, run the migration, or apply the field to another store.
+    retryable: true
+  - condition: The user asks to approve the stage, mark the production migration complete, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed, that no build or test was run, and that the migration did not run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, target store, and design approval reference
+    - approved forward and reverse steps, unresolved stores, and refused changes
+    - whether the migration artifact was written and whether it ran
+    - no self-recorded stage approval or production-complete claim
+  return_to: technical-design when the missing store needs its own approved migration task
+state_ownership:
+  readable:
+    - Migration task, migration catalog, existing stores, and workflow state.
+  writable:
+    - The named migration artifact after explicit write authorization.
+  forbidden:
+    - Missing stores, invented fields, one-way drops, production runs, and workflow approval.
+    - Treating a chat sentence or design approval as authorization to run in production.
+references:
+  - references/migration-method.md
+  - templates/migration-proposal.md
+eval_suite: evals/data-migration/evals.yaml
