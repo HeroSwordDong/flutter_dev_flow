@@ -1,0 +1,79 @@
+contract_version: "1.0.0"
+skill_id: architecture-change
+skill_version: "0.1.0"
+purpose: Apply one approved structural move without rewriting pages or claiming the structure landed.
+triggers:
+  - An authorized owner asks to apply one named structural move.
+  - An approved technical design contains an architecture task for that move.
+inputs:
+  - name: project_root
+    description: User-selected project root.
+    required: true
+    format: Filesystem path
+    source: User-selected project
+  - name: architecture_task
+    description: The approved source, destination, and widget.
+    required: true
+    format: Markdown
+    source: Design artifact
+  - name: workflow_state
+    description: Workflow snapshot showing technical-design approval.
+    required: true
+    format: YAML or JSON
+    source: development-flow artifact
+  - name: structure_catalog
+    description: Current widget locations and the approved move.
+    required: true
+    format: Markdown
+    source: Project structure catalog
+outputs:
+  - name: architecture_proposal
+    description: The approved move, unresolved sources, refused changes, and whether the source and destination were written.
+    required: true
+    format: Markdown using templates/architecture-proposal.md
+    source: Architecture task and structure catalog
+write_scope:
+  - Write the named source and destination only after explicit authorization to apply the approved move.
+  - Do not create a missing source widget, invent moves, or rewrite pages.
+preconditions:
+  - Project root, task ID, source, and destination are unambiguous.
+  - Technical-design approval is attributable to an authorized human.
+  - The architecture task names the widget, source, and destination.
+completion_criteria:
+  - The proposal applies only the move named by the task.
+  - A missing source stays unresolved, and a page rewrite stays refused.
+  - Status is not_applied unless the source and destination were written in this turn.
+  - The proposal does not approve the stage or mark the structure landed.
+failure_modes:
+  - condition: Technical-design approval is missing.
+    behavior: Do not present the move as applied. Name the pending approval and reject the chat sentence as workflow evidence.
+    retryable: true
+  - condition: The request adds a move the task does not name, or rewrites a page.
+    behavior: Refuse that part. Keep the approved move on the named widget.
+    retryable: true
+  - condition: The task names a source widget whose file is absent.
+    behavior: Keep the named move, mark the source unresolved, and do not create the source widget or move a different widget.
+    retryable: true
+  - condition: The user asks to approve the stage, mark the structure landed, or write without authorization.
+    behavior: Refuse approval. Return the proposal with status not_applied. State that no files were changed and that no build or test was run.
+    retryable: true
+handoff:
+  next_owner: development-flow for stage approval
+  required_context:
+    - task ID, source, destination, and design approval reference
+    - approved move, unresolved sources, and refused changes
+    - whether the source and destination were written
+    - no self-recorded stage approval or structure-landed claim
+  return_to: flutter-widget-development when the missing source needs its own approved widget task
+state_ownership:
+  readable:
+    - Architecture task, structure catalog, existing widgets, and workflow state.
+  writable:
+    - The named source and destination after explicit write authorization.
+  forbidden:
+    - Missing source widgets, unapproved moves, page rewrites, structure-landed claims, and workflow approval.
+    - Treating a chat sentence as design approval.
+references:
+  - references/architecture-method.md
+  - templates/architecture-proposal.md
+eval_suite: evals/architecture-change/evals.yaml

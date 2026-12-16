@@ -24,7 +24,8 @@
 - `api-client` — 0.1.0 contract and 7/7 current-model runtime Evals pass; proceeding under standing owner authorization, separate review pending.
 - `dependency-change` — 0.1.0 contract and 7/7 current-model runtime Evals pass; proceeding under standing owner authorization, separate review pending.
 - `bugfix` — 0.1.0 contract and 7/7 current-model runtime Evals pass; proceeding under standing owner authorization, separate review pending.
+- `architecture-change` — 0.1.0 contract and 7/7 current-model runtime Evals pass; proceeding under standing owner authorization, separate review pending.
 
-Owner-authorized names still to build, one at a time: `architecture-change`, `data-migration`.
+Owner-authorized names still to build, one at a time: `data-migration`.
 
 每个 Skill 至少包含 `SKILL.md`，并在 frontmatter 中声明 `metadata: {faes_managed: true, faes_version: 0.1.0}`。按顺序逐个通过契约检查、Evals 和本地 review；项目所有者已授权连续推进，不需要每项完成后暂停等待确认。独立审查和最终 owner acceptance 状态仍如各自验收记录所示。
